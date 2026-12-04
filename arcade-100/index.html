@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111310" />
+    <meta name="description" content="Каталог из 100 самостоятельных мини-игр: реакция, память, логика, меткость и пять знакомых аркад." />
+    <title>Тихий ход — 100 мини-игр</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Тихий ход — главная">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>ТИХИЙ ХОД<span class="brand-period">.</span></span>
+        </a>
+        <div class="top-note"><span class="status-dot"></span> 100 ИГР · БОЛЬШЕ 20 МЕХАНИК</div>
+        <div class="top-actions"><a class="hub-link" href="../index.html">← В ХАБ</a><button class="random-button" id="randomButton" type="button"><span>⤨</span> СЛУЧАЙНАЯ ИГРА</button></div>
+      </header>
+
+      <section class="hero" id="top">
+        <div class="eyebrow"><span>АРКАДА / 100</span><span class="eyebrow-line"></span><span>ВЫБЕРИ СВОЙ МАРШРУТ</span></div>
+        <div class="hero-row">
+          <div><h1>Сто поводов<br /><em>сделать ход.</em></h1></div>
+          <p>Пять знакомых аркад и самостоятельные мини-игры: реакция, память, логика, меткость и движение.</p>
+        </div>
+        <div class="hero-stats">
+          <span><strong>100</strong><small>РАЗНЫХ ИГР</small></span>
+          <span><strong>20+</strong><small>МЕХАНИК</small></span>
+          <span><strong>∞</strong><small>ПОПЫТОК</small></span>
+        </div>
+      </section>
+
+      <section class="catalog" aria-label="Каталог мини-игр">
+        <div class="catalog-heading">
+          <div><span class="section-kicker">КАТАЛОГ</span><h2>Найди свою игру</h2></div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск по играм" autocomplete="off" /><kbd>/</kbd></label>
+        </div>
+
+        <div class="filters" role="group" aria-label="Фильтр по игре">
+          <button class="filter-chip active" type="button" data-filter="all">Все <span>100</span></button>
+          <button class="filter-chip" type="button" data-filter="original">Пять аркад</button>
+          <button class="filter-chip" type="button" data-filter="reaction">Реакция</button>
+          <button class="filter-chip" type="button" data-filter="memory">Память</button>
+          <button class="filter-chip" type="button" data-filter="logic">Логика</button>
+          <button class="filter-chip" type="button" data-filter="precision">Меткость</button>
+          <button class="filter-chip" type="button" data-filter="movement">Движение</button>
+          <button class="filter-chip" type="button" data-filter="words">Слова</button>
+          <button class="filter-chip" type="button" data-filter="rhythm">Ритм</button>
+          <button class="filter-chip" type="button" data-filter="arcade">Аркада</button>
+          <button class="filter-chip favorites-filter" type="button" data-filter="favorites">♡ Избранное</button>
+        </div>
+
+        <div class="results-line"><span id="resultsCount">100 игр</span><span>ОТДЕЛЬНЫЕ ПРАВИЛА · РАЗНЫЕ ЗАДАЧИ</span></div>
+        <div class="game-grid" id="gameGrid" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <span>ПУСТОЕ НЕБО</span><p>Ничего не нашлось. Попробуй другой запрос.</p>
+          <button class="text-button" id="clearSearch" type="button">Сбросить поиск</button>
+        </div>
+      </section>
+
+      <footer class="page-footer"><span>СДЕЛАНО ДЛЯ ТИХИХ ВЕЧЕРОВ</span><span>ОДИН КЛИК — И ТЫ УЖЕ В ИГРЕ.</span><span class="powered-by">Powered by ChatGPT and McMaxic</span></footer>
+    </main>
+
+    <dialog class="details-dialog" id="detailsDialog" aria-labelledby="detailTitle">
+      <div class="dialog-head">
+        <div><span class="dialog-kicker" id="detailSeries">ИСПЫТАНИЕ 01 / 100</span><h2 id="detailTitle">Название игры</h2></div>
+        <button class="close-button" id="closeDetails" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="detail-body">
+        <div class="detail-cover" id="detailCover"><span id="detailIcon">↗</span><span class="cover-label" id="detailCategory">ЗМЕЙКА</span></div>
+        <div class="detail-copy"><div class="detail-meta"><span id="detailDifficulty">СРЕДНИЙ УРОВЕНЬ</span><span id="detailSpeed">ОБЫЧНЫЙ ТЕМП</span></div><p id="detailDescription"></p><div class="detail-controls"><span>УПРАВЛЕНИЕ</span><strong id="detailControls"></strong></div><p class="preset-note" id="detailNote">Самостоятельная мини-игра со своими правилами.</p></div>
+      </div>
+      <div class="dialog-actions"><button class="secondary-button" id="detailFavorite" type="button">♡ В ИЗБРАННОЕ</button><button class="primary-button" id="playSelected" type="button">Играть <span>↗</span></button></div>
+    </dialog>
+
+    <dialog class="play-dialog" id="playDialog" aria-label="Окно игры">
+      <div class="play-header"><div><span class="dialog-kicker">ТВОЙ МАРШРУТ</span><strong id="playingTitle">Игра</strong></div><button class="close-button" id="closePlay" type="button" aria-label="Закрыть игру">×</button></div>
+      <section class="micro-stage" id="microStage" hidden>
+        <div class="micro-hud"><span id="microStatus">ГОТОВ</span><span id="microScore">0 / 5</span><button id="microRestart" type="button">ЗАНОВО ↻</button></div>
+        <div class="micro-canvas-wrap">
+          <canvas id="microCanvas" width="800" height="500" aria-label="Игровое поле"></canvas>
+          <div class="micro-overlay" id="microOverlay"><span class="dialog-kicker" id="microKicker">МИНИ-ИГРА</span><h3 id="microTitle">Название</h3><p id="microText">Правила появятся здесь.</p><button class="primary-button" id="microStart" type="button">Начать <span>↗</span></button></div>
+        </div>
+        <form class="micro-answer" id="microAnswerForm" hidden><input id="microAnswer" type="text" autocomplete="off" placeholder="Введи ответ" /><button class="primary-button" type="submit">Ответить <span>↗</span></button></form>
+        <div class="micro-controls" id="microControls">УПРАВЛЕНИЕ УКАЗАНО В ПРАВИЛАХ ИГРЫ</div>
+      </section>
+      <iframe id="gameFrame" title="Мини-игра" allow="fullscreen" src="about:blank"></iframe>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
