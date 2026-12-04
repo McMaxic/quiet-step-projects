@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111310" />
+    <meta name="description" content="Meowl: выберись из клетки и исследуй открытый мир." />
+    <title>Meowl — Свободный полёт</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Meowl — главная">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>ТИХИЙ ХОД<span class="brand-period">.</span></span>
+        </a>
+        <div class="top-note"><span class="status-dot"></span> НЕБО УЖЕ ЖДЁТ</div>
+        <div class="header-actions">
+          <button class="quiet-button" id="pauseButton" type="button" disabled>ПАУЗА <kbd>P</kbd></button>
+          <button class="icon-button" id="restartButton" type="button" aria-label="Начать заново" title="Начать заново (R)">↻</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow"><span>MEOWL / 01</span><span class="eyebrow-line"></span><span>ОТКРЫТЫЙ МИР</span></div>
+        <div class="hero-row">
+          <h1>Вылетай на свободу.<br /><em>Исследуй небо.</em></h1>
+          <p>Покинь клетку и сам выбирай направление. Здесь можно лететь куда угодно.</p>
+        </div>
+      </section>
+
+      <section class="play-layout" aria-label="Игра Meowl: Свободный полёт">
+        <div class="game-column">
+          <div class="game-topline">
+            <span><span class="live-indicator" id="liveIndicator"></span><span id="gameStatus">ЖДЁТ СТАРТА</span></span>
+            <span>МИР · БЕЗ ГРАНИЦ</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="gameCanvas" width="960" height="560" aria-label="Открытый мир Meowl. Используй WASD или стрелки, чтобы лететь в любом направлении."></canvas>
+            <div class="touch-controls" aria-label="Сенсорное управление">
+              <div class="touch-pad" aria-label="Направление полёта">
+                <button class="touch-key touch-up" type="button" data-key="arrowup" aria-label="Лететь вверх">↑</button>
+                <button class="touch-key touch-left" type="button" data-key="arrowleft" aria-label="Лететь влево">←</button>
+                <button class="touch-key touch-down" type="button" data-key="arrowdown" aria-label="Лететь вниз">↓</button>
+                <button class="touch-key touch-right" type="button" data-key="arrowright" aria-label="Лететь вправо">→</button>
+              </div>
+              <button class="touch-boost" type="button" data-key="shift" aria-label="Ускориться"><span>✦</span> УСКОРИТЬСЯ</button>
+            </div>
+            <div class="game-overlay" id="gameOverlay">
+              <div class="overlay-content">
+                <span class="overlay-kicker" id="overlayKicker">МИР ЖДЁТ СНАРУЖИ</span>
+                <h2 id="overlayTitle">Открой клетку</h2>
+                <p id="overlayText">Лети в любом направлении: WASD или стрелки. Найди места на карте и собери 5 перьев.</p>
+                <button class="primary-button" id="startButton" type="button"><span id="startButtonText">Вылететь</span><span class="button-arrow">↗</span></button>
+              </div>
+              <span class="overlay-hint">WASD / СТРЕЛКИ — ПОЛЁТ · SHIFT — УСКОРЕНИЕ · P — ПАУЗА</span>
+            </div>
+          </div>
+          <div class="controls-row">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>или стрелки — лететь</span></span>
+            <span><kbd>SHIFT</kbd><span>ускорение</span></span>
+            <span class="controls-tip">НАЙДИ ГНЕЗДО И СОБЕРИ 5 ПЕРЬЕВ</span>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="stats-card">
+            <div class="card-label">ОТ КЛЕТКИ <span class="label-mark">↗</span></div>
+            <div class="distance-line"><strong id="distanceValue">0</strong><span>м</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat-row"><span>ДАЛЬШЕ ВСЕГО</span><strong id="bestValue">0 м</strong></div>
+            <div class="stat-row"><span>ПЕРЬЯ</span><strong id="featherValue">0 / 5</strong></div>
+            <div class="stat-row"><span>БЛИЖАЙШЕЕ МЕСТО</span><strong id="landmarkValue">—</strong></div>
+          </div>
+
+          <div class="howto-card">
+            <div class="section-heading"><span>В ПУТИ</span><span class="heading-rule"></span></div>
+            <div class="howto-item"><span class="howto-number">01</span><p>Лети во все стороны с помощью WASD или стрелок.</p></div>
+            <div class="howto-item"><span class="howto-number">02</span><p>Зажми Shift, чтобы быстрее добраться до цели.</p></div>
+            <div class="howto-item"><span class="howto-number">03</span><p>Исследуй ориентиры, собери 5 перьев и найди гнездо.</p></div>
+          </div>
+
+          <div class="note-card">
+            <span class="note-mark">✳</span>
+            <p>Клетка позади.<br /><em>Мир впереди.</em></p>
+            <span class="note-caption">УДАЧНОГО ПОЛЁТА</span>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="page-footer"><span>MEOWL — ВЫБИРАЙ СВОЙ МАРШРУТ</span><span>ОДИН МИР. МНОГО ОТКРЫТИЙ.</span><span class="powered-by">Powered by ChatGPT and McMaxic</span></footer>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
