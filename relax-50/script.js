@@ -2,6 +2,7 @@
   "use strict";
 
   const palettes = ["#aab18b", "#8da9a6", "#c3b58d", "#ae9bb3", "#c19b7f", "#9cae9c"];
+  function boxTile(x,y,color){ctx.fillStyle=color;ctx.fillRect(x-58,y-58,116,116);}
   const groups = [
     { engine:"breath", category:"breath", categoryLabel:"ДЫХАНИЕ", icon:"◯", accent:"#aab18b", controls:"Следи за кругом · кликни в удобный момент", games:[
       ["Утренний туман","Медленно следуй за расширением и сжатием круга.","Вдох — круг растёт, выдох — становится меньше."],
