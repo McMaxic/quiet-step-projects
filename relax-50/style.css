@@ -1,5 +1,6 @@
 :root { color-scheme:dark; --bg:#111310; --panel:#191b17; --line:#2c2f28; --text:#e9e8df; --muted:#929488; --quiet:#686b61; --accent:#b6b99b; font-family:"Manrope","Segoe UI",sans-serif; }
 * { box-sizing:border-box; }
+.quiet-action[hidden] { display:none; }
 body { margin:0; min-width:320px; min-height:100vh; color:var(--text); background:radial-gradient(ellipse at 48% -24%,#292821 0%,#171914 38%,var(--bg) 76%); }
 button,a,input { font:inherit; } button { color:inherit; }
 .app-shell { width:min(1120px,calc(100% - 72px)); margin:0 auto; }
