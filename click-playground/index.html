@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111310" />
+    <meta name="description" content="Интерактивная комната с питомцем, пузырьками и спокойными игрушками." />
+    <title>Тихий ход — прикольные штуки</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="../index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span>ТИХИЙ ХОД<span class="brand-period">.</span></span></a>
+        <div class="top-note"><span class="status-dot"></span> ЗДЕСЬ МОЖНО ПРОСТО ЩЁЛКАТЬ</div>
+        <a class="back-link" href="../index.html">← ХАБ ПРОЕКТОВ</a>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow"><span>04 / ИНТЕРАКТИВЫ</span><span class="eyebrow-line"></span><span>ПОПРОБУЙ КАСАНИЕМ</span></div>
+        <div class="hero-row"><h1>Питомец, пузырьки<br /><em>и другие штуки.</em></h1><p>Никаких задач и рекордов. Просто нажимай, наблюдай и отдыхай.</p></div>
+      </section>
+
+      <section class="playground" aria-label="Интерактивная комната">
+        <article class="pet-card">
+          <div class="card-head"><div><span class="card-kicker">ТВОЙ МАЛЕНЬКИЙ ДРУГ</span><h2 id="petName">Моти</h2></div><span class="online-status"><i></i> РЯДОМ</span></div>
+          <div class="pet-stage" id="petStage">
+            <div class="pet-spark spark-one">✦</div><div class="pet-spark spark-two">·</div><div class="pet-spark spark-three">✧</div>
+            <div class="pet-shadow"></div>
+            <button class="pet-character" id="petCharacter" type="button" aria-label="Погладить питомца"><span id="petEmoji">🐱</span><span class="pet-heart" id="petHeart">♥</span></button>
+            <div class="pet-speech" id="petSpeech">Привет! Нажми на меня.</div>
+          </div>
+          <div class="pet-picker" aria-label="Выбрать питомца">
+            <button class="pet-choice selected" type="button" data-pet="cat" aria-pressed="true"><span>🐱</span> Моти</button>
+            <button class="pet-choice" type="button" data-pet="fox" aria-pressed="false"><span>🦊</span> Лис</button>
+            <button class="pet-choice" type="button" data-pet="frog" aria-pressed="false"><span>🐸</span> Ква</button>
+          </div>
+          <div class="pet-stats">
+            <div><span>НАСТРОЕНИЕ</span><div class="mood-track"><i id="moodBar"></i></div></div>
+            <strong id="moodLabel">Спокойное</strong>
+            <span class="pet-counter">♥ <b id="petCount">0</b></span>
+          </div>
+          <div class="pet-actions"><button class="pet-action" type="button" data-action="pet"><span>♡</span> ПОГЛАДИТЬ</button><button class="pet-action" type="button" data-action="feed"><span>✦</span> УГОСТИТЬ</button><button class="pet-action" type="button" data-action="play"><span>↗</span> ПОИГРАТЬ</button></div>
+        </article>
+
+        <div class="toy-column">
+          <article class="toy-card bubbles-card">
+            <div class="toy-head"><div><span class="card-kicker">СНЯТЬ НАПРЯЖЕНИЕ</span><h2>Пузырьки</h2></div><span class="toy-count"><b id="bubbleCount">0</b> лопнуто</span></div>
+            <p>Лопай пузырьки — они будут появляться снова.</p>
+            <div class="bubble-grid" id="bubbleGrid" aria-label="Пузырьки для нажатия"></div>
+          </article>
+
+          <div class="toy-row">
+            <article class="toy-card spinner-card">
+              <span class="card-kicker">КРУТИ И СМОТРИ</span>
+              <h2>Спиннер</h2>
+              <button class="spinner-button" id="spinnerButton" type="button" aria-label="Крутить спиннер"><span class="spinner-core"></span><i></i><i></i><i></i></button>
+              <span class="toy-count">оборотов: <b id="spinCount">0</b></span>
+            </article>
+            <article class="toy-card lamp-card" id="lampCard">
+              <span class="card-kicker">ТИХИЙ УГОЛОК</span>
+              <h2>Ночник</h2>
+              <button class="lamp-button" id="lampButton" type="button" aria-pressed="false" aria-label="Включить ночник"><span class="lamp-glow"></span><span class="lamp-icon">☼</span></button>
+              <span class="toy-count" id="lampStatus">выключен</span>
+            </article>
+          </div>
+
+          <button class="surprise-button" id="surpriseButton" type="button"><span>✳</span> Скажи что-нибудь доброе</button>
+          <p class="surprise-message" id="surpriseMessage" aria-live="polite">Иногда достаточно просто остановиться на минуту.</p>
+        </div>
+      </section>
+
+      <footer class="page-footer"><span>БЕЗ ЦЕЛЕЙ И ДЕДЛАЙНОВ</span><span>ПРОСТО ОСТАВЬСЯ НА МИНУТКУ</span><span class="powered-by">Powered by ChatGPT and McMaxic</span></footer>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
