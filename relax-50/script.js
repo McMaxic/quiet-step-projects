@@ -71,7 +71,10 @@
       ["Свеча у окна","Направь свет свечи к окну через несколько зеркал.","Найди нужные углы отражения."],
       ["Звёздный сигнал","Соедини световые точки отражённым лучом.","Ничего не взорвётся — можно спокойно искать."],
       ["Тёплый фонарь","Поверни отражатели, чтобы осветить маленький дом.","Дом загорается, когда луч попадает в цель."],
-      ["Светлячок и тропа","Помоги светлячку найти выход, направляя мягкий свет.","Плитки вращаются по одному щелчку."],
+      ,"Помоги светлячку найти выход, направляя мягкий свет.","Плитки вращаются по одному щелчку."],
+    ]},
+    { engine:"shore", category:"nature", categoryLabel:"БЕРЕГ", icon:"☼", accent:"#c3b58d", controls:"Только наблюдай · ничего не нужно нажимать", games:[
+      ["Камень у моря","На тёплом берегу лежит гладкий камень, а солнце медленно садится над морем.","Пассивная сцена без задач и управления — просто смотри на море."]
     ]},
   ];
 
@@ -100,7 +103,7 @@
   function text(t,x,y,size,color="#d9dacd"){ctx.fillStyle=color;ctx.font=`${size}px Manrope, sans-serif`;ctx.textAlign="center";ctx.fillText(t,x,y);}
   function draw(){if(!current)return;base();switch(current.engine){
     case"breath":{const cycle=5.5,phase=((elapsed%cycle)/cycle+(current.moonOffset||0))%1,scale=.55+.45*(phase<.5?phase*2:(1-phase)*2),cx=W/2,cy=H/2;ctx.strokeStyle=current.accent;ctx.lineWidth=2;if(current.variant===0){const r=70+scale*95;circle(cx,cy,r+35,"rgba(177,185,151,.055)");circle(cx,cy,r,"rgba(177,185,151,.11)");ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();}else if(current.variant===1){const side=120+scale*145;ctx.globalAlpha=.12;ctx.fillStyle=current.accent;ctx.fillRect(cx-side/2,cy-side/2,side,side);ctx.globalAlpha=1;ctx.beginPath();ctx.roundRect(cx-side/2,cy-side/2,side,side,30);ctx.stroke();}else if(current.variant===2){circle(cx,cy,105,"#c6ba96");circle(cx+Math.cos(phase*Math.PI*2)*55,cy,105,"#252922");}else if(current.variant===3){ctx.beginPath();for(let x=0;x<=W;x+=4){const y=cy+Math.sin(x*.018+elapsed*1.3)*(45+scale*40)+(current.waveOffset||0);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}else{for(let i=0;i<4;i++){const r=45+i*28+scale*28;ctx.globalAlpha=.2+i*.12;ctx.beginPath();ctx.arc(cx+Math.sin(elapsed+i)*16,cy+Math.cos(elapsed+i)*16,r,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;}text(phase<.5?"ВДОХ":"ВЫДОХ",cx,cy+7,17);text("дыши в комфортном ритме",cx,H-35,11,"#a0a395");break;}
-    case"ripple":drawRipple();break;
+    case"ripple":drawRipple();break;case"shore":drawShore();break;
     case"draw":case"sand":drawStrokes();break;
     case"constellation":{ctx.fillStyle="#1a2024";ctx.fillRect(0,0,W,H);current.points.forEach((p,i)=>{circle(p.x,p.y,i===current.next?8:4,i<current.next?"#d4c69d":"#b2b7ad");if(i<current.next)text("✦",p.x,p.y+5,13,"#e1d5b3");});ctx.strokeStyle="rgba(190,198,181,.55)";ctx.lineWidth=1.4;ctx.beginPath();current.points.slice(0,current.next).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();text("соедини точки по порядку",W/2,H-24,11,"#9fa69f");break;}
     case"pairs":{current.cards.forEach((c,i)=>{const x=150+(i%4)*160,y=105+Math.floor(i/4)*155;ctx.fillStyle=c.open||c.matched?(current.variant===3&&c.tone?"#738b8b":"#858b76"):"#394137";ctx.fillRect(x,y,118,112);if(c.open||c.matched){text(current.variant===2?String(c.value):c.icon,x+59,y+72,35,c.shadow?"#4a5047":"#e1dac6");if(c.shadow){ctx.strokeStyle="#d1c7af";ctx.lineWidth=2;ctx.strokeRect(x+32,y+26,54,58);}}});break;}
@@ -119,6 +122,102 @@
     ctx.globalAlpha=1;
     if(v===4&&current.waterTargets){current.waterTargets.forEach((p,i)=>{if(i>=current.waterIndex)circle(p.x,p.y,8,i===current.waterIndex?"#d7cba8":"#70817a");});}
     text(["каснись воды","перемести лист","лопай пузыри","нарисуй волну","коснись точек по порядку"][v],W/2,40,12,"#bbc8bd");
+  }
+  function drawShore(){
+    const time=elapsed,horizon=205,sunX=615+Math.sin(time*.018)*7,sunY=145;
+    const shoreY=x=>385-x*.055+Math.sin(x*.006+time*.05)*5;
+    const sky=ctx.createLinearGradient(0,0,0,horizon);
+    sky.addColorStop(0,"#33414a");sky.addColorStop(.42,"#d28c72");sky.addColorStop(1,"#f0bd85");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const glow=ctx.createRadialGradient(sunX,sunY,14,sunX,sunY,270);
+    glow.addColorStop(0,"rgba(255,221,153,.48)");glow.addColorStop(.38,"rgba(245,174,121,.17)");glow.addColorStop(1,"rgba(245,174,121,0)");
+    ctx.fillStyle=glow;ctx.fillRect(0,0,W,horizon+65);
+
+    ctx.fillStyle="rgba(237,188,153,.26)";
+    [[175,70,95,13],[230,79,72,10],[758,82,106,12],[700,90,68,9]].forEach(([x,y,w,h])=>{
+      ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.fill();
+    });
+    ctx.fillStyle="#26333a";ctx.beginPath();ctx.moveTo(0,198);ctx.lineTo(0,185);ctx.quadraticCurveTo(70,170,135,190);ctx.quadraticCurveTo(210,205,286,187);ctx.lineTo(286,211);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#344046";ctx.beginPath();ctx.moveTo(680,208);ctx.quadraticCurveTo(770,182,900,197);ctx.lineTo(900,216);ctx.closePath();ctx.fill();
+
+    ctx.fillStyle="rgba(237,191,145,.88)";ctx.beginPath();ctx.arc(sunX,sunY,38,0,Math.PI*2);ctx.fill();
+    const sunCore=ctx.createRadialGradient(sunX-9,sunY-12,2,sunX,sunY,43);
+    sunCore.addColorStop(0,"#fff0c1");sunCore.addColorStop(.72,"#ffd38f");sunCore.addColorStop(1,"#e9a47e");
+    ctx.fillStyle=sunCore;ctx.beginPath();ctx.arc(sunX,sunY,31,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<3;i++){
+      ctx.strokeStyle="rgba(255,225,172,"+(0.12-i*.025)+")";ctx.lineWidth=1;
+      ctx.beginPath();ctx.ellipse(sunX,sunY,53+i*13,53+i*13,0,0,Math.PI*2);ctx.stroke();
+    }
+
+    const sand=ctx.createLinearGradient(0,300,0,H);
+    sand.addColorStop(0,"#b99672");sand.addColorStop(.36,"#c9a477");sand.addColorStop(1,"#e3c18b");
+    ctx.fillStyle=sand;ctx.beginPath();ctx.moveTo(0,shoreY(0));
+    for(let x=0;x<=W;x+=12)ctx.lineTo(x,shoreY(x));
+    ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+
+    const sea=ctx.createLinearGradient(0,horizon,0,430);
+    sea.addColorStop(0,"#657b79");sea.addColorStop(.4,"#3e6265");sea.addColorStop(1,"#294b50");
+    ctx.save();ctx.beginPath();ctx.moveTo(0,horizon);ctx.lineTo(W,horizon);
+    for(let x=W;x>=0;x-=10)ctx.lineTo(x,shoreY(x));ctx.closePath();ctx.clip();ctx.fillStyle=sea;ctx.fillRect(0,horizon,W,H-horizon);
+
+    const reflection=ctx.createLinearGradient(sunX-52,0,sunX+52,0);
+    reflection.addColorStop(0,"rgba(255,220,160,0)");reflection.addColorStop(.5,"rgba(255,221,166,.31)");reflection.addColorStop(1,"rgba(255,220,160,0)");
+    ctx.fillStyle=reflection;ctx.fillRect(sunX-55,horizon,110,210);
+    for(let row=0;row<10;row++){
+      const y=222+row*17,shift=(time*11+row*73)%180;
+      ctx.beginPath();
+      for(let x=-30;x<=W+30;x+=12){const yy=y+Math.sin((x+shift)*.018+row)*2.4+Math.sin(x*.006+time*.35)*1.2;x===-30?ctx.moveTo(x,yy):ctx.lineTo(x,yy);}
+      ctx.strokeStyle=row%3===0?"rgba(224,215,181,.25)":"rgba(177,201,187,.16)";ctx.lineWidth=row%3===0?1.5:1;ctx.stroke();
+    }
+    for(let i=0;i<18;i++){
+      const x=sunX-42+((i*37+time*15)%(84)),y=220+i*6;
+      ctx.globalAlpha=.22+Math.sin(time*1.4+i)*.1;ctx.fillStyle="#ffe0a6";ctx.fillRect(x,y,5+(i%4)*3,1.3);
+    }
+    ctx.globalAlpha=1;ctx.restore();
+
+    ctx.beginPath();for(let x=0;x<=W;x+=10){const y=shoreY(x)+Math.sin(x*.026+time*.75)*2;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle="rgba(248,225,187,.78)";ctx.lineWidth=4;ctx.stroke();
+    ctx.beginPath();for(let x=0;x<=W;x+=16){const y=shoreY(x)+6+Math.sin(x*.018-time*.6)*2;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle="rgba(255,238,208,.26)";ctx.lineWidth=2;ctx.stroke();
+
+    for(let i=0;i<90;i++){
+      const x=(i*127+Math.sin(i*12.7)*31+W*2)%W,y=shoreY(x)+24+((i*53)%175);
+      ctx.fillStyle=i%4===0?"rgba(255,235,194,.18)":"rgba(111,83,60,.13)";
+      ctx.beginPath();ctx.ellipse(x,y,1+(i%3)*.65,.7,0,0,Math.PI*2);ctx.fill();
+    }
+
+    ctx.fillStyle="rgba(55,43,35,.28)";ctx.beginPath();ctx.ellipse(420,467,114,23,-.04,0,Math.PI*2);ctx.fill();
+    const stone=ctx.createLinearGradient(350,375,495,463);
+    stone.addColorStop(0,"#9d9688");stone.addColorStop(.34,"#77766d");stone.addColorStop(.72,"#555b58");stone.addColorStop(1,"#394449");
+    ctx.beginPath();ctx.moveTo(324,451);ctx.quadraticCurveTo(325,425,344,411);ctx.quadraticCurveTo(351,385,382,381);ctx.quadraticCurveTo(397,360,426,372);ctx.quadraticCurveTo(450,365,466,391);ctx.quadraticCurveTo(491,397,495,424);ctx.quadraticCurveTo(505,447,481,458);ctx.quadraticCurveTo(449,471,397,463);ctx.quadraticCurveTo(353,467,324,451);ctx.closePath();ctx.fillStyle=stone;ctx.fill();
+    ctx.save();ctx.clip();
+    ctx.fillStyle="rgba(213,205,186,.18)";ctx.beginPath();ctx.moveTo(345,422);ctx.quadraticCurveTo(365,384,395,387);ctx.quadraticCurveTo(412,396,427,406);ctx.quadraticCurveTo(390,412,369,439);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(31,43,47,.23)";ctx.beginPath();ctx.moveTo(423,405);ctx.quadraticCurveTo(459,393,485,421);ctx.lineTo(501,470);ctx.lineTo(414,475);ctx.quadraticCurveTo(439,446,423,405);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(232,222,199,.3)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(349,415);ctx.quadraticCurveTo(376,379,408,383);ctx.stroke();
+    for(let i=0;i<20;i++){const x=345+(i*29)%140,y=400+(i*43)%60;ctx.fillStyle=i%2?"rgba(229,219,196,.1)":"rgba(25,34,37,.1)";ctx.beginPath();ctx.arc(x,y,1+(i%3),0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+    ctx.fillStyle="#646762";ctx.beginPath();ctx.ellipse(294,469,19,7,-.14,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#858176";ctx.beginPath();ctx.ellipse(531,455,12,5,.18,0,Math.PI*2);ctx.fill();
+  }
+  function drawShore(){
+    const t=elapsed,horizon=205,sunX=615+Math.sin(t*.018)*7,sunY=145;
+    const coast=x=>385-x*.055+Math.sin(x*.006+t*.05)*5;
+    const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,"#33414a");sky.addColorStop(.45,"#d28c72");sky.addColorStop(1,"#f0bd85");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const glow=ctx.createRadialGradient(sunX,sunY,5,sunX,sunY,265);glow.addColorStop(0,"rgba(255,221,153,.48)");glow.addColorStop(.45,"rgba(245,174,121,.18)");glow.addColorStop(1,"rgba(245,174,121,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,horizon+65);
+    ctx.fillStyle="rgba(237,188,153,.25)";[[175,70,95,13],[230,79,72,10],[758,82,106,12],[700,90,68,9]].forEach(([x,y,w,h])=>{ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle="#26333a";ctx.beginPath();ctx.moveTo(0,198);ctx.lineTo(0,185);ctx.quadraticCurveTo(100,174,166,193);ctx.quadraticCurveTo(235,204,286,187);ctx.lineTo(286,211);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(237,191,145,.88)";ctx.beginPath();ctx.arc(sunX,sunY,38,0,Math.PI*2);ctx.fill();const orb=ctx.createRadialGradient(sunX-9,sunY-12,2,sunX,sunY,40);orb.addColorStop(0,"#fff0c1");orb.addColorStop(.72,"#ffd38f");orb.addColorStop(1,"#e9a47e");ctx.fillStyle=orb;ctx.beginPath();ctx.arc(sunX,sunY,31,0,Math.PI*2);ctx.fill();
+    const sand=ctx.createLinearGradient(0,300,0,H);sand.addColorStop(0,"#b99672");sand.addColorStop(.4,"#c9a477");sand.addColorStop(1,"#e3c18b");ctx.fillStyle=sand;ctx.beginPath();ctx.moveTo(0,coast(0));for(let x=0;x<=W;x+=12)ctx.lineTo(x,coast(x));ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+    const sea=ctx.createLinearGradient(0,horizon,0,430);sea.addColorStop(0,"#657b79");sea.addColorStop(.42,"#3e6265");sea.addColorStop(1,"#294b50");ctx.save();ctx.beginPath();ctx.moveTo(0,horizon);ctx.lineTo(W,horizon);for(let x=W;x>=0;x-=10)ctx.lineTo(x,coast(x));ctx.closePath();ctx.clip();ctx.fillStyle=sea;ctx.fillRect(0,horizon,W,H-horizon);
+    const reflection=ctx.createLinearGradient(sunX-55,0,sunX+55,0);reflection.addColorStop(0,"rgba(255,220,160,0)");reflection.addColorStop(.5,"rgba(255,221,166,.32)");reflection.addColorStop(1,"rgba(255,220,160,0)");ctx.fillStyle=reflection;ctx.fillRect(sunX-55,horizon,110,210);
+    for(let row=0;row<11;row++){const y=222+row*16,shift=(t*11+row*73)%180;ctx.beginPath();for(let x=-25;x<=W+25;x+=12){const yy=y+Math.sin((x+shift)*.018+row)*2+Math.sin(x*.006+t*.35);x===-25?ctx.moveTo(x,yy):ctx.lineTo(x,yy);}ctx.strokeStyle=row%3===0?"rgba(224,215,181,.25)":"rgba(177,201,187,.16)";ctx.lineWidth=row%3===0?1.5:1;ctx.stroke();}
+    for(let i=0;i<16;i++){const x=sunX-40+((i*37+t*15)%80),y=222+i*7;ctx.globalAlpha=.2+Math.sin(t*1.4+i)*.1;ctx.fillStyle="#ffe0a6";ctx.fillRect(x,y,6+(i%4)*3,1.4);}ctx.globalAlpha=1;ctx.restore();
+    ctx.beginPath();for(let x=0;x<=W;x+=10){const y=coast(x)+Math.sin(x*.026+t*.75)*2;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle="rgba(248,225,187,.82)";ctx.lineWidth=4;ctx.stroke();
+    for(let i=0;i<84;i++){const x=(i*127+Math.sin(i*12.7)*31+W*2)%W,y=coast(x)+24+(i*53)%175;ctx.fillStyle=i%4===0?"rgba(255,235,194,.18)":"rgba(111,83,60,.13)";ctx.beginPath();ctx.ellipse(x,y,1+(i%3)*.65,.7,0,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle="rgba(55,43,35,.3)";ctx.beginPath();ctx.ellipse(420,467,114,23,-.04,0,Math.PI*2);ctx.fill();const rock=ctx.createLinearGradient(350,375,495,463);rock.addColorStop(0,"#a29a8c");rock.addColorStop(.34,"#77766d");rock.addColorStop(.72,"#555b58");rock.addColorStop(1,"#394449");
+    ctx.beginPath();ctx.moveTo(324,451);ctx.quadraticCurveTo(325,425,344,411);ctx.quadraticCurveTo(351,385,382,381);ctx.quadraticCurveTo(397,360,426,372);ctx.quadraticCurveTo(450,365,466,391);ctx.quadraticCurveTo(491,397,495,424);ctx.quadraticCurveTo(505,447,481,458);ctx.quadraticCurveTo(449,471,397,463);ctx.quadraticCurveTo(353,467,324,451);ctx.closePath();ctx.fillStyle=rock;ctx.fill();ctx.save();ctx.clip();
+    ctx.fillStyle="rgba(220,211,191,.2)";ctx.beginPath();ctx.moveTo(345,422);ctx.quadraticCurveTo(365,384,395,387);ctx.quadraticCurveTo(412,396,427,406);ctx.quadraticCurveTo(390,412,369,439);ctx.closePath();ctx.fill();ctx.fillStyle="rgba(31,43,47,.24)";ctx.beginPath();ctx.moveTo(423,405);ctx.quadraticCurveTo(459,393,485,421);ctx.lineTo(501,470);ctx.lineTo(414,475);ctx.quadraticCurveTo(439,446,423,405);ctx.closePath();ctx.fill();ctx.strokeStyle="rgba(239,228,203,.35)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(349,415);ctx.quadraticCurveTo(376,379,408,383);ctx.stroke();ctx.restore();
+    ctx.fillStyle="#646762";ctx.beginPath();ctx.ellipse(294,469,19,7,-.14,0,Math.PI*2);ctx.fill();ctx.fillStyle="#858176";ctx.beginPath();ctx.ellipse(531,455,12,5,.18,0,Math.PI*2);ctx.fill();
   }
   function boxTile(x,y,color){ctx.fillStyle=color;ctx.fillRect(x-58,y-58,116,116);}
   function drawStrokes(){
@@ -170,8 +269,8 @@
   grid.addEventListener("click",event=>{const fav=event.target.closest("[data-fav]");if(fav){event.stopPropagation();toggleFavorite(fav.dataset.fav);return;}const card=event.target.closest(".relax-card");if(card)openGame(games.find(g=>g.id===card.dataset.id));});
   grid.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){const card=event.target.closest(".relax-card");if(card){event.preventDefault();openGame(games.find(g=>g.id===card.dataset.id));}}});
   function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);localStorage.setItem("quiet-relax-favorites",JSON.stringify([...favorites]));render();}
-  function openGame(game){current=game;document.getElementById("playCategory").textContent=game.categoryLabel;document.getElementById("playTitle").textContent=game.title;document.getElementById("overlayTitle").textContent=game.title;document.getElementById("overlayText").textContent=game.detail;document.getElementById("experienceHint").textContent=experienceControls(game);dialog.showModal();resetExperience();}
-  function experienceControls(game){const hints={breath:["Наблюдай за кругом; SPACE — отметить выдох.","SPACE — нажми на выдохе, чтобы раскрыть квадрат.","Касайся луны, чтобы мягко менять её фазу.","Веди пальцем или мышью, направляя волну.","SPACE — синхронизируй орбитальные кольца."],ripple:["Кликни по воде, создавая кольца.","Зажми лист и перетащи его по глади.","Касайся пузырьков, чтобы они тихо лопались.","Кликай по воде и создавай волны.","Касайся точек по очереди."],draw:["Рисуй свободно.","Ставь точки, создавая садовый узор.","Нажимай, чтобы рассыпать цветные круги.","Нарисуй линию и смотри, как она уплывает.","Рисуй, а симметричная половина появится сама."],sand:["Проведи борозду по песку.","Расставляй камешки лёгкими касаниями.","Рисуй поперёк волн песчаной гряды.","Оставь тонкий след одним движением.","Нарисуй круги на песке."],garden:["Расцвети все места сада.","Сажай цветы в нужном порядке.","Расположи ночные цветы полукругом.","Посади по цветку в три горшка.","Расцвети сад и дождись бабочек."]};return hints[game.engine]?.[game.variant]||game.controls;}
+  function openGame(game){current=game;document.getElementById("playCategory").textContent=game.categoryLabel;document.getElementById("playTitle").textContent=game.title;document.getElementById("overlayTitle").textContent=game.title;document.getElementById("overlayText").textContent=game.detail;document.getElementById("experienceHint").textContent=experienceControls(game);dialog.showModal();resetExperience();const passive=game.engine==="shore";document.getElementById("resetGame").hidden=passive;if(passive)startCurrent();}
+  function experienceControls(game){const hints={breath:["Наблюдай за кругом; SPACE — отметить выдох.","SPACE — нажми на выдохе, чтобы раскрыть квадрат.","Касайся луны, чтобы мягко менять её фазу.","Веди пальцем или мышью, направляя волну.","SPACE — синхронизируй орбитальные кольца."],ripple:["Кликни по воде, создавая кольца.","Зажми лист и перетащи его по глади.","Касайся пузырьков, чтобы они тихо лопались.","Кликай по воде и создавай волны.","Касайся точек по очереди."],draw:["Рисуй свободно.","Ставь точки, создавая садовый узор.","Нажимай, чтобы рассыпать цветные круги.","Нарисуй линию и смотри, как она уплывает.","Рисуй, а симметричная половина появится сама."],sand:["Проведи борозду по песку.","Расставляй камешки лёгкими касаниями.","Рисуй поперёк волн песчаной гряды.","Оставь тонкий след одним движением.","Нарисуй круги на песке."],garden:["Расцвети все места сада.","Сажай цветы в нужном порядке.","Расположи ночные цветы полукругом.","Посади по цветку в три горшка.","Расцвети сад и дождись бабочек."] ,shore:["Только смотри — ничего не нужно нажимать."]};return hints[game.engine]?.[game.variant]||game.controls;}
   function resetExperience(){cancelAnimationFrame(raf);state="ready";elapsed=0;particles=[];objects=[];strokes=[];pointer=null;prepareExperience();draw();document.getElementById("experienceOverlay").classList.remove("hidden");}
   document.getElementById("beginGame").addEventListener("click",startCurrent);
   document.getElementById("resetGame").addEventListener("click",resetExperience);
