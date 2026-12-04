@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111310" />
+    <meta name="description" content="Личный трекер полезных дел и маленьких ежедневных побед." />
+    <title>Тихий ход — трекер активностей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="../index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span>ТИХИЙ ХОД<span class="brand-period">.</span></span></a>
+        <div class="top-note"><span class="status-dot"></span> ТВОИ ДЕЛА ОСТАЮТСЯ У ТЕБЯ</div>
+        <div class="top-links"><a class="calories-link" href="#calorieTracker">КАЛОРИИ ↓</a><a class="back-link" href="../index.html">← ХАБ ПРОЕКТОВ</a></div>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow"><span>02 / ПОВСЕДНЕВНОСТЬ</span><span class="eyebrow-line"></span><span>МАЛЕНЬКИЕ ШАГИ</span></div>
+        <div class="hero-row"><h1>День за днём.<br /><em>В своём темпе.</em></h1><p>Отмечай то, что важно тебе. Не идеальный план, а спокойный прогресс.</p></div>
+      </section>
+
+      <section class="date-bar" aria-label="Выбор даты">
+        <div class="date-copy"><span class="date-kicker">ТВОЙ ДЕНЬ</span><strong id="dateLabel">Сегодня</strong></div>
+        <div class="date-actions"><button class="date-arrow" id="previousDay" type="button" aria-label="Предыдущий день">←</button><button class="today-button" id="todayButton" type="button">СЕГОДНЯ</button><button class="date-arrow" id="nextDay" type="button" aria-label="Следующий день">→</button></div>
+      </section>
+
+      <section class="tracker-layout">
+        <div class="activities-column">
+          <div class="section-top"><div><span class="section-kicker">ТВОЙ СПИСОК</span><h2>Активности</h2></div><button class="add-button" id="addActivity" type="button"><span>＋</span> ДОБАВИТЬ</button></div>
+          <div class="activity-list" id="activityList"></div>
+          <div class="empty-list" id="emptyList" hidden><span>ПОКА ПУСТО</span><p>Добавь занятие, которое хочешь отслеживать.</p></div>
+        </div>
+
+        <aside class="insights-column">
+          <div class="progress-card">
+            <div class="card-label">ПРОГРЕСС ДНЯ <span class="label-mark">↗</span></div>
+            <div class="progress-main"><div class="progress-ring" id="progressRing"><div><strong id="progressPercent">0%</strong><span>ГОТОВО</span></div></div><div class="progress-summary"><strong id="doneSummary">0 / 0</strong><span>активностей</span></div></div>
+            <div class="card-divider"></div>
+            <div class="streak-row"><span>ТЕКУЩАЯ СЕРИЯ</span><strong><b id="streakValue">0</b> дней</strong></div>
+          </div>
+
+          <div class="week-card">
+            <div class="section-heading"><span>ПОСЛЕДНИЕ 7 ДНЕЙ</span><span class="heading-rule"></span></div>
+            <div class="week-chart" id="weekChart"></div>
+            <div class="week-legend"><span>МАЛО</span><span>БОЛЬШЕ ДЕЛ</span></div>
+          </div>
+
+          <div class="note-card">
+            <label for="dailyNote"><span class="section-kicker">ЗАМЕТКА ДНЯ</span><span class="save-status" id="saveStatus">СОХРАНЯЕТСЯ АВТОМАТИЧЕСКИ</span></label>
+            <textarea id="dailyNote" maxlength="500" placeholder="Что сегодня хочется запомнить?" rows="4"></textarea>
+          </div>
+        </aside>
+      </section>
+
+      <section class="calorie-card" id="calorieTracker" aria-label="Трекер питания и калорий">
+        <div class="calorie-heading"><div><span class="section-kicker">ДНЕВНИК ПИТАНИЯ</span><h2>Калории за день</h2></div><label class="calorie-goal">ДНЕВНОЙ ОРИЕНТИР<input id="calorieGoal" type="number" min="0" max="10000" step="50" value="2000" aria-label="Дневной ориентир в килокалориях" /></label></div>
+        <p class="calorie-note">Записывай значения с упаковки или вводи оценку самостоятельно. Ориентир можно изменить или обнулить.</p>
+        <div class="calorie-summary"><div class="calorie-total"><strong id="caloriesTotal">0</strong><span>ккал</span></div><div class="calorie-meter"><div class="calorie-meter-label"><span>ЗАПИСАНО СЕГОДНЯ</span><strong id="caloriesRemaining">до цели — 2000 ккал</strong></div><div class="calorie-track"><i id="caloriesBar"></i></div></div></div>
+        <form class="calorie-form" id="calorieForm"><label>Приём пищи<select id="mealType"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option></select></label><label>Продукт или блюдо<input id="foodName" type="text" maxlength="50" placeholder="Например, овсянка" required /></label><label>Ккал<input id="foodCalories" type="number" min="0" max="10000" placeholder="0" required /></label><button class="add-button" type="submit"><span>＋</span> ДОБАВИТЬ</button></form>
+        <div class="calorie-entries" id="calorieEntries"></div>
+        <div class="calorie-empty" id="calorieEmpty">Пока ничего не записано. Добавь первый приём пищи.</div>
+      </section>
+
+      <footer class="page-footer"><span>БЕЗ СОРЕВНОВАНИЯ С СОБОЙ</span><span>ОДНО ДЕЛО — УЖЕ ХОРОШИЙ ШАГ.</span><span class="powered-by">Powered by ChatGPT and McMaxic</span></footer>
+    </main>
+
+    <dialog class="add-dialog" id="activityDialog" aria-labelledby="dialogTitle">
+      <form id="activityForm">
+        <div class="dialog-head"><div><span class="dialog-kicker">НОВОЕ ДЕЛО</span><h2 id="dialogTitle">Добавить активность</h2></div><button class="close-button" id="closeDialog" type="button" aria-label="Закрыть">×</button></div>
+        <label class="form-field">Название<input id="activityName" type="text" maxlength="40" placeholder="Например, прогулка" required /></label>
+        <div class="form-row"><label class="form-field">Цель в день<input id="activityTarget" type="number" min="1" max="100" value="1" required /></label><label class="form-field">Единица<input id="activityUnit" type="text" maxlength="15" placeholder="раз" value="раз" /></label></div>
+        <label class="form-field">Раздел<select id="activityCategory"><option value="Здоровье">Здоровье</option><option value="Развитие">Развитие</option><option value="Дом">Дом</option><option value="Отдых">Отдых</option><option value="Другое">Другое</option></select></label>
+        <div class="dialog-actions"><button class="secondary-button" id="cancelDialog" type="button">ОТМЕНА</button><button class="primary-button" type="submit">Добавить <span>↗</span></button></div>
+      </form>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
