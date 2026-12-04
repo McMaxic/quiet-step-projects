@@ -49,6 +49,8 @@ button { color: inherit; }
 .icon-button { display: grid; place-items: center; width: 36px; height: 36px; padding: 8px; background: transparent; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; color: #a3a496; transition: border-color .2s, color .2s, background .2s; }
 .icon-button:hover { color: var(--text); border-color: #55594a; background: #20221c; }
 .icon-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hub-link { min-height: 34px; display: inline-flex; align-items: center; padding: 0 8px; border: 1px solid var(--line); color: #a3a496; text-decoration: none; font: 8px "DM Mono", monospace; letter-spacing: .08em; white-space: nowrap; transition: border-color .2s, color .2s, background .2s; }
+.hub-link:hover { color: var(--text); border-color: #55594a; background: #20221c; }
 .sound-on { display: none; }
 .sound-button.enabled .sound-on { display: block; }
 .sound-button.enabled .sound-off { display: none; }
@@ -64,7 +66,7 @@ h1 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color:
 
 .game-layout { display: grid; grid-template-columns: minmax(0, 620px) 250px; gap: 24px; align-items: start; justify-content: center; }
 .board-column { min-width: 0; }
-.game-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.game-switch { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
 .game-tab { display: flex; align-items: center; gap: 9px; min-height: 35px; padding: 0 11px; border: 1px solid #2e3129; background: #171915; color: #96988c; text-align: left; font-size: 10px; font-weight: 600; cursor: pointer; transition: .2s; }
 .game-tab:hover { border-color: #505444; color: #d4d5c9; }
 .game-tab.selected { border-color: #73795c; background: #20221c; color: #e1e2d8; }
