@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111310" />
+    <meta name="description" content="50 спокойных мини-игр для отдыха, творчества и тихой перезагрузки." />
+    <title>Тихий ход — комната отдыха</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="../index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span>ТИХИЙ ХОД<span class="brand-period">.</span></span></a>
+        <div class="top-note"><span class="status-dot"></span> ЗДЕСЬ МОЖНО НЕ СПЕШИТЬ</div>
+        <a class="back-link" href="../index.html">← ХАБ ПРОЕКТОВ</a>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow"><span>03 / ПЕРЕДЫШКА</span><span class="eyebrow-line"></span><span>50 СПОКОЙНЫХ ЗАНЯТИЙ</span></div>
+        <div class="hero-row"><h1>Побудь здесь.<br /><em>Всё остальное подождёт.</em></h1><p>Мягкие цвета, тихие анимации и простые занятия. Выбери то, что подходит именно сейчас.</p></div>
+        <div class="hero-stats"><span><strong>50</strong><small>МИНИ-ИГР</small></span><span><strong>∞</strong><small>БЕЗ СПЕШКИ</small></span><span><strong>0</strong><small>ШТРАФОВ ЗА ОШИБКУ</small></span></div>
+      </section>
+
+      <section class="catalog" aria-label="Спокойные мини-игры">
+        <div class="catalog-heading"><div><span class="section-kicker">КОМНАТА ОТДЫХА</span><h2>Выбери настроение</h2></div><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Найти занятие" autocomplete="off" /></label></div>
+        <div class="filters" role="group" aria-label="Фильтр занятий">
+          <button class="filter-chip active" type="button" data-filter="all">Все <span>50</span></button>
+          <button class="filter-chip" type="button" data-filter="breath">Дыхание</button>
+          <button class="filter-chip" type="button" data-filter="art">Рисование</button>
+          <button class="filter-chip" type="button" data-filter="nature">Природа</button>
+          <button class="filter-chip" type="button" data-filter="puzzle">Пазлы</button>
+          <button class="filter-chip" type="button" data-filter="water">Вода</button>
+          <button class="filter-chip" type="button" data-filter="favorites">♡ Избранное</button>
+        </div>
+        <div class="results-line"><span id="resultsCount">50 занятий</span><span>БЕЗ ТАЙМЕРОВ · МОЖНО ОСТАНОВИТЬСЯ В ЛЮБОЙ МОМЕНТ</span></div>
+        <div class="relax-grid" id="relaxGrid"></div>
+        <div class="empty-state" id="emptyState" hidden><span>ТИШИНА</span><p>Ничего не нашлось. Попробуй другой запрос.</p><button id="clearSearch" type="button">Сбросить поиск</button></div>
+      </section>
+      <footer class="page-footer"><span>БЕЗ РЕКОРДОВ И СОРЕВНОВАНИЙ</span><span>ВЫБИРАЙ СВОЙ ТЕМП</span><span class="powered-by">Powered by ChatGPT and McMaxic</span></footer>
+    </main>
+
+    <dialog class="play-dialog" id="playDialog" aria-label="Мини-игра для отдыха">
+      <div class="play-header"><div><span class="dialog-kicker" id="playCategory">ТИХОЕ ЗАНЯТИЕ</span><strong id="playTitle">Название</strong></div><div class="play-actions"><button class="quiet-action" id="resetGame" type="button">НАЧАТЬ ЗАНОВО ↻</button><button class="close-button" id="closePlay" type="button" aria-label="Закрыть">×</button></div></div>
+      <div class="experience-wrap"><canvas id="experienceCanvas" width="900" height="560" aria-label="Игровое поле"></canvas><div class="experience-overlay" id="experienceOverlay"><span class="dialog-kicker">МОЖНО НЕ СПЕШИТЬ</span><h2 id="overlayTitle">Здесь тихо</h2><p id="overlayText">Выбери темп и начни, когда будешь готов.</p><button class="primary-button" id="beginGame" type="button">Начать <span>↗</span></button></div></div>
+      <div class="experience-footer"><span id="experienceHint">КЛИКНИ, ЧТОБЫ НАЧАТЬ</span><span id="experienceProgress">· · ·</span></div>
+    </dialog>
+    <script src="script.js"></script>
+  </body>
+</html>
