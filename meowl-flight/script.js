@@ -90,6 +90,7 @@
   }
 
   function startGame() {
+  if (window.SFX) SFX.play("start");
     if (state === "playing") return;
     if (state === "paused") {
       state = "playing";

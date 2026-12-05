@@ -36,7 +36,7 @@
   let speed = localStorage.getItem("quiet-snake-speed") || "normal";
   let state = "ready";
   let timer = null;
-  let soundEnabled = false;
+  let soundEnabled = true;
   let audioContext = null;
   let gridVisible = preferences.grid;
   let wrapWalls = preferences.wrap;
@@ -525,6 +525,12 @@
     document.documentElement.style.zoom = String(preferences.uiScale / 100);
     savePreferences();
   });
+  {
+    const soundButton = document.getElementById("soundToggle");
+    soundButton.classList.toggle("enabled", soundEnabled);
+    soundButton.setAttribute("aria-label", soundEnabled ? "Выключить звук" : "Включить звук");
+    soundButton.title = `Звук: ${soundEnabled ? "включен" : "выключен"}`;
+  }
   document.getElementById("soundToggle").addEventListener("click", (event) => {
     soundEnabled = !soundEnabled;
     const button = event.currentTarget;

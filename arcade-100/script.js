@@ -252,6 +252,7 @@
 
   function startSelectedGame(game) {
     if (!game) return;
+    if (window.SFX) SFX.play("start");
     document.getElementById("playingTitle").textContent = game.title;
     detailsDialog.close();
     playDialog.showModal();
@@ -359,6 +360,7 @@
 
   function startMini() {
     if (!mini) return;
+    if (window.SFX) SFX.play("start");
     mini.state = "playing";
     miniTouchControls.hidden = !["dodge", "collect", "maze", "rhythm", "catcher", "balance"].includes(mini.game.engine);
     mini.time = 0;
@@ -372,6 +374,7 @@
   function finishMini(win, message) {
     if (!mini) return;
     mini.state = win ? "won" : "lost";
+    if (window.SFX) SFX.play(win ? "win" : "lose");
     miniTouchControls.hidden = true;
     cancelAnimationFrame(miniFrame);
     document.getElementById("microStatus").textContent = win ? "ПРОЙДЕНО" : "ПОПРОБУЙ ЕЩЁ";
