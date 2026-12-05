@@ -186,6 +186,7 @@
   const gameFrame = document.getElementById("gameFrame");
   const microStage = document.getElementById("microStage");
   const microCanvas = document.getElementById("microCanvas");
+  const miniTouchControls = document.getElementById("miniTouchControls");
   const mctx = microCanvas.getContext("2d");
   const microOverlay = document.getElementById("microOverlay");
   const microAnswerForm = document.getElementById("microAnswerForm");
@@ -275,6 +276,7 @@
 
   function setupMini(game) {
     cancelMini();
+    miniTouchControls.hidden = true;
     mini = { game, state: "ready", time: 0, score: 0, hits: 0, player: { x: 400, y: 400 }, objects: [], keys: new Set(), round: 0 };
     microAnswerForm.hidden = game.engine !== "word";
     microAnswer.value = "";
@@ -358,6 +360,7 @@
   function startMini() {
     if (!mini) return;
     mini.state = "playing";
+    miniTouchControls.hidden = !["dodge", "collect", "maze", "rhythm", "catcher", "balance"].includes(mini.game.engine);
     mini.time = 0;
     miniPrevious = 0;
     microOverlay.classList.add("hidden");
@@ -369,6 +372,7 @@
   function finishMini(win, message) {
     if (!mini) return;
     mini.state = win ? "won" : "lost";
+    miniTouchControls.hidden = true;
     cancelAnimationFrame(miniFrame);
     document.getElementById("microStatus").textContent = win ? "ПРОЙДЕНО" : "ПОПРОБУЙ ЕЩЁ";
     document.getElementById("microScore").textContent = `${mini.score}`;
@@ -822,6 +826,27 @@
   document.getElementById("microStart").addEventListener("click",()=>{if(mini?.state==="won"||mini?.state==="lost")setupMini(mini.game);startMini();});
   document.getElementById("microRestart").addEventListener("click",()=>{if(mini)setupMini(mini.game);});
   microCanvas.addEventListener("click",handleMiniClick);
+  document.querySelectorAll(".mini-touch-key").forEach((button) => {
+    const key = button.dataset.miniKey;
+    const release = () => {
+      if (button.dataset.pressed !== "true") return;
+      button.dataset.pressed = "false";
+      button.classList.remove("pressed");
+      handleMiniKeyUp({ key });
+    };
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (button.dataset.pressed === "true") return;
+      button.dataset.pressed = "true";
+      button.classList.add("pressed");
+      if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+      handleMiniKey({ key, preventDefault() {} });
+    });
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+  });
   microCanvas.addEventListener("pointerdown",event=>{if(mini?.game.engine!=="trace"||mini.state!=="playing")return;event.preventDefault();const p=miniPointer(event);if(Math.hypot(p.x-mini.path[0][0],p.y-mini.path[0][1])<40){mini.tracing=true;mini.traceProgress=0;mini.tracePoint=p;microCanvas.setPointerCapture(event.pointerId);}});
   microCanvas.addEventListener("pointermove",event=>{if(!mini?.tracing)return;const p=miniPointer(event),next=mini.path[Math.min(mini.traceProgress+1,mini.path.length-1)];mini.tracePoint=p;if(Math.hypot(p.x-next[0],p.y-next[1])<32){mini.traceProgress++;mini.score=mini.traceProgress;document.getElementById("microScore").textContent=`${mini.traceProgress}/${mini.path.length-1}`;if(mini.traceProgress>=mini.path.length-1)finishMini(true,"Маршрут пройден одним движением!");}});
   microCanvas.addEventListener("pointerup",()=>{if(mini?.tracing&&mini.state==="playing"&&mini.traceProgress<mini.path.length-1){mini.tracing=false;finishMini(false,"Линия оборвалась. Попробуй ещё раз.");}});

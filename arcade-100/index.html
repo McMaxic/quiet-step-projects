@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
   </head>
   <body>
     <main class="app-shell">
@@ -85,13 +85,21 @@
         <div class="micro-canvas-wrap">
           <canvas id="microCanvas" width="800" height="500" aria-label="Игровое поле"></canvas>
           <div class="micro-overlay" id="microOverlay"><span class="dialog-kicker" id="microKicker">МИНИ-ИГРА</span><h3 id="microTitle">Название</h3><p id="microText">Правила появятся здесь.</p><button class="primary-button" id="microStart" type="button">Начать <span>↗</span></button></div>
+          <div class="mini-touch-controls" id="miniTouchControls" hidden aria-label="Сенсорное управление">
+            <div class="mini-touch-pad">
+              <button class="mini-touch-key mini-up" type="button" data-mini-key="ArrowUp" aria-label="Вверх">↑</button>
+              <button class="mini-touch-key mini-left" type="button" data-mini-key="ArrowLeft" aria-label="Влево">←</button>
+              <button class="mini-touch-key mini-down" type="button" data-mini-key="ArrowDown" aria-label="Вниз">↓</button>
+              <button class="mini-touch-key mini-right" type="button" data-mini-key="ArrowRight" aria-label="Вправо">→</button>
+            </div>
+          </div>
         </div>
-        <form class="micro-answer" id="microAnswerForm" hidden><input id="microAnswer" type="text" autocomplete="off" placeholder="Введи ответ" /><button class="primary-button" type="submit">Ответить <span>↗</span></button></form>
-        <div class="micro-controls" id="microControls">УПРАВЛЕНИЕ УКАЗАНО В ПРАВИЛАХ ИГРЫ</div>
-      </section>
+          <form class="micro-answer" id="microAnswerForm" hidden><input id="microAnswer" type="text" autocomplete="off" placeholder="Введи ответ" /><button class="primary-button" type="submit">Ответить <span>↗</span></button></form>
+          <div class="micro-controls" id="microControls">УПРАВЛЕНИЕ УКАЗАНО В ПРАВИЛАХ ИГРЫ</div>
+        </section>
       <iframe id="gameFrame" title="Мини-игра" allow="fullscreen" src="about:blank"></iframe>
     </dialog>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
   </body>
 </html>
