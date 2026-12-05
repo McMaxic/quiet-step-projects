@@ -1,5 +1,5 @@
-/* Тихий ход — minimal offline cache. No external assets. */
-const CACHE = "tihiy-khod-v1";
+/* Тихий ход — network-first + offline fallback. No external assets. */
+const CACHE = "tihiy-khod-v2";
 const CORE = [
   "./", "index.html", "style.css", "fx.js", "progress.js", "favicon.svg", "manifest.json",
   "arcade-100/", "arcade-100/index.html", "arcade-100/style.css", "arcade-100/script.js",
@@ -11,12 +11,17 @@ const CORE = [
 ];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).catch(() => {}))); self.skipWaiting(); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
+});
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
-    const copy = res.clone();
-    caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
-    return res;
-  }).catch(() => cached || caches.match("index.html"))));
+  // network-first: always try fresh (so layout/cache fixes reach phones), fall back to cache offline
+  e.respondWith(
+    fetch(e.request).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match(e.request).then((cached) => cached || caches.match("index.html")))
+  );
 });
