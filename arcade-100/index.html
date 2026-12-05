@@ -120,3 +120,43 @@
 <script src="script.js?v=4"></script>
   </body>
 </html>
+
+<script>
+(function () {
+  function markPassed() {
+    try {
+      var passed = (window.PROGRESS && PROGRESS.list("arcade100.passed")) || [];
+      var cards = document.querySelectorAll(".game-card");
+      var n = 0;
+      cards.forEach(function (card) {
+        var id = card.getAttribute("data-id");
+        var done = id && passed.indexOf(id) >= 0;
+        if (done) n++;
+        var existing = card.querySelector(".fx-passed");
+        if (done) {
+          if (!existing) {
+            var b = document.createElement("span");
+            b.className = "fx-passed";
+            b.textContent = "✓ пройдено";
+            b.style.cssText = "position:absolute;left:10px;bottom:10px;z-index:3;font-size:10px;color:#aab18b;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px";
+            card.style.position = card.style.position || "relative";
+            card.appendChild(b);
+          }
+        } else if (existing) existing.remove();
+      });
+      var note = document.querySelector(".top-note");
+      if (note && !note.dataset.fxProgress) {
+        var extra = document.createElement("span");
+        extra.className = "fx-progress";
+        extra.style.marginLeft = "8px";
+        note.appendChild(extra);
+        note.dataset.fxProgress = "1";
+      }
+      var counter = document.querySelector(".fx-progress");
+      if (counter) counter.textContent = "· Пройдено " + n + " из " + cards.length;
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markPassed); else markPassed();
+  setInterval(markPassed, 1200);
+})();
+</script>

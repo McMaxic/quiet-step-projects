@@ -125,6 +125,15 @@
     }
   }, true);
 
+  // global mute toggle on "M", persisted; no visual change
+  document.addEventListener("keydown", function (event) {
+    var k = (event.key || "").toLowerCase();
+    if (k !== "m" || event.repeat) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || (document.activeElement && document.activeElement.isContentEditable)) return;
+    api.toggleMuted();
+  }, true);
+
   // keep working on keyboard-only sessions
   document.addEventListener("keydown", resume, true);
 })();
