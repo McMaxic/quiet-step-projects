@@ -1,6 +1,7 @@
 :root { color-scheme:dark; --bg:#111310; --panel:#191b17; --line:#2c2f28; --text:#e9e8df; --muted:#929488; --quiet:#686b61; --accent:#b5ae91; font-family:"Manrope","Segoe UI",sans-serif; }
 * { box-sizing:border-box; }
-body { margin:0; min-width:320px; min-height:100vh; color:var(--text); background:radial-gradient(ellipse at 48% -24%,#2b2922 0%,#171914 38%,var(--bg) 76%); }
+html { overflow-x:hidden; overflow-x:clip; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { margin:0; min-width:0; min-height:100vh; overflow-x:hidden; overflow-x:clip; color:var(--text); background:radial-gradient(ellipse at 48% -24%,#2b2922 0%,#171914 38%,var(--bg) 76%); }
 button,a { font:inherit; } button { color:inherit; }
 .app-shell { width:min(1120px,calc(100% - 72px)); margin:0 auto; }
 .topbar,.top-note,.eyebrow,.back-link,.card-kicker,.online-status,.pet-stats>div>span,.pet-counter,.pet-action,.toy-count,.page-footer,.surprise-button { font-family:"DM Mono",monospace; }
