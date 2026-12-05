@@ -1,0 +1,15 @@
+{
+  "name": "Тихий ход — проекты",
+  "short_name": "Тихий ход",
+  "description": "100 игр, трекер полезных дел и 50 спокойных занятий. Сохранение прогресса и звук.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111310",
+  "theme_color": "#111310",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "og-preview.png", "sizes": "1200x630", "type": "image/png" }
+  ]
+}

@@ -61,7 +61,9 @@
       <div class="experience-wrap"><canvas id="experienceCanvas" width="900" height="560" aria-label="Игровое поле"></canvas><div class="experience-overlay" id="experienceOverlay"><span class="dialog-kicker">МОЖНО НЕ СПЕШИТЬ</span><h2 id="overlayTitle">Здесь тихо</h2><p id="overlayText">Выбери темп и начни, когда будешь готов.</p><button class="primary-button" id="beginGame" type="button">Начать <span>↗</span></button></div></div>
       <div class="experience-footer"><span id="experienceHint">КЛИКНИ, ЧТОБЫ НАЧАТЬ</span><span id="experienceProgress">· · ·</span></div>
     </dialog>
-    <script src="../progress.js?v=1"></script>
+    <link rel="manifest" href="../manifest.json" />
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../"+"sw.js").catch(function(){});});}</script>
+<script src="../progress.js?v=1"></script>
 <script src="../fx.js?v=1"></script>
 <script src="script.js?v=5"></script>
   </body>
