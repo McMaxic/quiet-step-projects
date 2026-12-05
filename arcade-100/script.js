@@ -393,90 +393,6 @@
     if (mini && mini.state === "playing") miniFrame = requestAnimationFrame(miniLoop);
   }
 
-  function updateMini(dt) {
-    const v = mini.game.variant;
-    switch (mini.game.engine) {
-      case "reaction":
-        if (mini.phase === "wait") { mini.wait -= dt; if (mini.wait <= 0) { mini.phase = "signal"; mini.time = 0; mini.flash = v === 3 ? "КРАСНЫЙ — ЖМИ!" : "ЖМИ СЕЙЧАС!"; } }
-        else if (mini.time > 2.4) finishMini(false, "Сигнал прошёл — попробуй быть быстрее.");
-        break;
-      case "aim":
-      case "shooter":
-        mini.target.x += Math.sin(mini.time * (1.8 + v * .2)) * 1.7;
-        mini.target.y += Math.cos(mini.time * (1.4 + v * .13)) * 1.2;
-        mini.target.x = clamp(mini.target.x, 60, M_W - 60); mini.target.y = clamp(mini.target.y, 80, M_H - 80);
-        if (mini.game.engine === "shooter") { mini.shots += dt; if (mini.shots > 18) finishMini(false, "Цели ушли за горизонт."); }
-        else if (mini.time > 18) finishMini(false, "Время вышло — попробуй ещё.");
-        break;
-      case "dodge":
-        mini.player.x = clamp(mini.player.x + ((mini.keys?.has("arrowright") || mini.keys?.has("d") ? 1 : 0) - (mini.keys?.has("arrowleft") || mini.keys?.has("a") ? 1 : 0)) * 340 * dt, 25, M_W - 25);
-        mini.spawn -= dt;
-        if (mini.spawn <= 0) { mini.objects.push({ x: 20 + Math.random() * (M_W - 40), y: -20, r: 10 + Math.random() * 9 }); mini.spawn = Math.max(.22, .72 - v * .07); }
-        mini.objects.forEach((o) => { o.y += (190 + v * 24) * dt; if (Math.hypot(o.x - mini.player.x, o.y - mini.player.y) < o.r + mini.player.r) finishMini(false, "Столкновение! Уклоняйся в стороны."); });
-        mini.objects = mini.objects.filter((o) => o.y < M_H + 30);
-        if (mini.time >= 14 + v * 1.2) finishMini(true, "Продержался до конца раунда!");
-        break;
-      case "collect": {
-        const input = directionInput(mini.keys);
-        mini.player.x = clamp(mini.player.x + input.x * 250 * dt, 22, M_W - 22);
-        mini.player.y = clamp(mini.player.y + input.y * 250 * dt, 22, M_H - 22);
-        mini.items.forEach((item) => { if (!item.found && Math.hypot(item.x - mini.player.x, item.y - mini.player.y) < 27) { item.found = true; mini.score += 1; } });
-        document.getElementById("microScore").textContent = `${mini.score} / ${mini.limit}`;
-        if (mini.score >= mini.limit) finishMini(true, "Все цели собраны. Отличный маршрут!");
-        else if (mini.time > 32) finishMini(false, "Не успел собрать всё — попробуй другой маршрут.");
-        break;
-      }
-      case "memory":
-        if (mini.phase === "show") {
-          mini.flashTime += dt;
-          if (mini.flashTime > .52) { mini.flashTime = 0; mini.showIndex += 1; if (mini.showIndex >= mini.sequence.length) { mini.phase = "input"; mini.showIndex = -1; } }
-        }
-        break;
-      case "pairs":
-        if (mini.mismatch > 0) { mini.mismatch -= dt; if (mini.mismatch <= 0) mini.openCards.forEach((i) => { if (!mini.cards[i].matched) mini.cards[i].open = false; }); }
-        break;
-      case "timing":
-        mini.marker += mini.markerDir * (.65 + v * .12) * dt;
-        if (mini.marker > 1 || mini.marker < 0) { mini.markerDir *= -1; mini.marker = clamp(mini.marker, 0, 1); }
-        break;
-      case "stack":
-        mini.blockX += mini.blockDir * (220 + v * 35) * dt;
-        if (mini.blockX > M_W - 100 || mini.blockX < 100) mini.blockDir *= -1;
-        break;
-      case "shooter":
-        if (mini.shots > 18) finishMini(false, "Цели ушли за горизонт.");
-        break;
-      case "catcher":
-        mini.player.x = clamp(mini.player.x + ((mini.keys?.has("arrowright") || mini.keys?.has("d") ? 1 : 0) - (mini.keys?.has("arrowleft") || mini.keys?.has("a") ? 1 : 0)) * 380 * dt, 42, M_W - 42);
-        mini.spawn -= dt;
-        if (mini.spawn <= 0) { mini.objects.push({ x: 24 + Math.random() * (M_W - 48), y: -20, good: Math.random() > .28, r: 11 }); mini.spawn = .7; }
-        mini.objects.forEach((o) => {
-          o.y += 220 * dt;
-          if (!o.counted && o.y > M_H - 70 && o.y < M_H - 35 && Math.abs(o.x - mini.player.x) < 52) {
-            o.counted = true;
-            if (o.good) mini.score += 1; else mini.misses += 1;
-          }
-          if (!o.counted && o.y > M_H + 15) { o.counted = true; if (o.good) mini.misses += 1; }
-        });
-        mini.objects = mini.objects.filter((o) => o.y < M_H + 30);
-        document.getElementById("microScore").textContent = `${mini.score} / 6`;
-        if (mini.score >= 6) finishMini(true, "Поймал всё нужное и избежал ловушек!");
-        else if (mini.misses >= 3) finishMini(false, "Слишком много промахов или неверных предметов.");
-        break;
-      case "balance":
-        mini.gust += dt;
-        if (mini.gust > .6) { mini.velocity += (Math.random() - .5) * 2.4; mini.gust = 0; }
-        mini.velocity += ((mini.keys?.has("arrowright") || mini.keys?.has("d") ? 1 : 0) - (mini.keys?.has("arrowleft") || mini.keys?.has("a") ? 1 : 0)) * 4 * dt;
-        mini.velocity *= .985;
-        mini.balance = clamp(mini.balance + mini.velocity * dt, -1, 1);
-        if (Math.abs(mini.balance) < .22) mini.hold += dt; else mini.hold = Math.max(0, mini.hold - dt * .5);
-        document.getElementById("microScore").textContent = `${Math.floor(mini.hold)} / 10 с`;
-        if (mini.hold >= 10) finishMini(true, "Равновесие удержано!");
-        if (Math.abs(mini.balance) >= .98) finishMini(false, "Платформа накренилась — попробуй ещё раз.");
-        break;
-    }
-  }
-
   function directionInput(set) {
     const left = set?.has("arrowleft") || set?.has("a");
     const right = set?.has("arrowright") || set?.has("d");
@@ -486,37 +402,6 @@
   }
 
   function randomTarget() { const v=mini?.game.variant||0, small=mini?.game.engine==="aim"&&v===1; return { x: 80 + Math.random() * (M_W - 160), y: 100 + Math.random() * (M_H - 200), r: small?13:v===4?29:25 }; }
-  function makeMathProblem() {
-    const a = 2 + Math.floor(Math.random() * 10);
-    const b = 1 + Math.floor(Math.random() * 9);
-    const op = ["+", "−", "×", "+", "−"][mini.game.variant];
-    const answer = op === "+" ? a + b : op === "−" ? a - b : a * b;
-    mini.question = { a, b, op, answer };
-    mini.options = [...new Set([answer, answer + 1 + Math.floor(Math.random() * 4), answer - 1 - Math.floor(Math.random() * 4), answer + 6])].slice(0, 4).sort(() => Math.random() - .5);
-  }
-  function makeSortItem() {
-    const variant = mini.game.variant;
-    mini.sortValue = variant === 0 || variant === 4 ? Math.floor(Math.random() * 30) + 1 : Math.floor(Math.random() * 10);
-    mini.sortSide = variant === 0 ? (mini.sortValue % 2 === 0 ? 0 : 1) : variant === 2 ? (mini.sortValue < 5 ? 0 : 1) : variant === 3 ? (mini.sortValue % 2 === 0 ? 0 : 1) : (mini.sortValue % 3 === 0 ? 0 : 1);
-  }
-  function makeTracePath(variant) {
-    const paths = [
-      [[65, 250], [200, 130], [350, 340], [510, 150], [730, 250]],
-      [[70, 400], [210, 380], [280, 170], [480, 130], [720, 100]],
-      [[80, 100], [220, 200], [360, 130], [480, 350], [720, 400]],
-      [[60, 280], [200, 100], [350, 400], [540, 100], [740, 280]],
-      [[70, 400], [220, 160], [400, 100], [600, 350], [730, 120]],
-    ];
-    return paths[variant];
-  }
-  function toggleLight(index) {
-    const n = mini.lightN;
-    const x = index % n, y = Math.floor(index / n);
-    [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy]) => {
-      const nx = x + dx, ny = y + dy;
-      if (nx >= 0 && nx < n && ny >= 0 && ny < n) mini.lights[ny * n + nx] = !mini.lights[ny * n + nx];
-    });
-  }
 
   function drawBase() {
     mctx.clearRect(0, 0, M_W, M_H);
