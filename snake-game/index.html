@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=3" />
   </head>
   <body>
     <main class="app-shell">
@@ -20,7 +20,7 @@
         </a>
         <div class="topbar-note"><span class="status-dot"></span> КЛАССИКА, КОТОРАЯ ВСЕГДА С ТОБОЙ</div>
         <div class="topbar-actions">
-          <a class="hub-link" href="../index.html" target="_top">← В ХАБ</a>
+        <a class="hub-link" href="../index.html" target="_top">← В ХАБ</a>
         <button class="icon-button settings-button" id="settingsToggle" type="button" aria-label="Настройки игры" title="Настройки">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2m0 14.4v2M2.8 12h2m14.4 0h2M5.49 5.49l1.42 1.42m10.18 10.18 1.42 1.42m0-13.02-1.42 1.42M6.91 17.09l-1.42 1.42"/><circle cx="12" cy="12" r="6.1"/></svg>
         </button>
@@ -39,12 +39,6 @@
 
       <section class="game-layout" aria-label="Мини-аркада">
         <div class="board-column">
-          <nav class="game-switch" role="tablist" aria-label="Выбор игры">
-            <button class="game-tab selected" type="button" role="tab" id="snakeTab" data-game="snake" aria-selected="true"><span class="game-tab-number">01</span><span>Змейка</span></button>
-            <button class="game-tab" type="button" role="tab" id="flappyTab" data-game="flappy" aria-selected="false"><span class="game-tab-number">02</span><span>Флэппи Бёрд</span></button>
-            <button class="game-tab" type="button" role="tab" id="ricochetTab" data-game="ricochet" aria-selected="false"><span class="game-tab-number">03</span><span>Рикошет</span></button>
-            <button class="game-tab" type="button" role="tab" id="pongTab" data-game="pong" aria-selected="false"><span class="game-tab-number">04</span><span>Понг</span></button>
-          </nav>
           <div class="match-modes" id="matchModes" hidden>
             <span>РЕЖИМ:</span>
             <button class="mode-option selected" type="button" data-mode="bot" aria-pressed="true">Против бота</button>
@@ -70,6 +64,18 @@
             <span class="move-controls" id="moveControls"><span class="key-set"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="key-or">/</span><span class="key-set"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="key-label">движение</span></span>
             <span id="secondaryControls"><kbd>SPACE</kbd><span class="key-label">пауза</span></span>
             <span class="footer-tip">СОВЕТ: НЕ ЗАГОНЯЙ СЕБЯ В УГОЛ</span>
+          </div>
+          <div class="snake-touch-controls" aria-label="Сенсорное управление">
+            <div class="snake-touch-pad">
+              <button class="snake-touch-key touch-up" type="button" data-touch-key="ArrowUp" aria-label="Вверх">↑</button>
+              <button class="snake-touch-key touch-left" type="button" data-touch-key="ArrowLeft" aria-label="Влево">←</button>
+              <button class="snake-touch-key touch-down" type="button" data-touch-key="ArrowDown" aria-label="Вниз">↓</button>
+              <button class="snake-touch-key touch-right" type="button" data-touch-key="ArrowRight" aria-label="Вправо">→</button>
+            </div>
+            <div class="pong-touch-pad" aria-label="Понг">
+              <button class="snake-touch-key" type="button" data-touch-key="w" aria-label="Игрок 1 вверх">↑</button>
+              <button class="snake-touch-key" type="button" data-touch-key="s" aria-label="Игрок 1 вниз">↓</button>
+            </div>
           </div>
         </div>
 
@@ -149,7 +155,7 @@
       </section>
       <div class="dialog-footer"><span>НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ</span><button class="reset-settings" id="resetSettings" type="button">СБРОСИТЬ ЦВЕТА</button></div>
     </dialog>
-    <script src="script.js"></script>
-    <script src="arcade.js"></script>
+    <script src="script.js?v=3"></script>
+    <script src="arcade.js?v=3"></script>
   </body>
 </html>

@@ -538,6 +538,8 @@
     } else if (currentGame === "pong") {
       if ((key === " " || key === "enter") && gameState !== "playing") startCurrentGame();
       if (gameState === "playing" && ["w", "s"].includes(key)) heldKeys.add(key);
+      if (gameState === "playing" && pongMode === "bot" && key === "arrowup") heldKeys.add("w");
+      if (gameState === "playing" && pongMode === "bot" && key === "arrowdown") heldKeys.add("s");
       if (gameState === "playing" && pongMode === "two" && ["arrowup", "arrowdown"].includes(key)) heldKeys.add(key);
     } else if (currentGame === "ricochet") {
       if ((key === " " || key === "enter") && gameState !== "playing") startCurrentGame();
@@ -546,7 +548,12 @@
     }
   }
 
-  function onKeyUp(event) { heldKeys.delete(event.key.toLowerCase()); }
+  function onKeyUp(event) {
+    const key = event.key.toLowerCase();
+    heldKeys.delete(key);
+    if (currentGame === "pong" && pongMode === "bot" && key === "arrowup") heldKeys.delete("w");
+    if (currentGame === "pong" && pongMode === "bot" && key === "arrowdown") heldKeys.delete("s");
+  }
 
   document.querySelectorAll(".mode-option").forEach((button) => {
     button.addEventListener("click", () => {
@@ -575,11 +582,13 @@
     if (currentGame === "flappy") flap();
     else if (currentGame === "ricochet" && gameState !== "playing") startCurrentGame();
   });
-  canvas.addEventListener("mousemove", (event) => {
+  function movePaddleToPointer(event) {
     if (currentGame !== "ricochet" || !arkPaddle || gameState !== "playing") return;
     const bounds = canvas.getBoundingClientRect();
     arkPaddle.x = Math.max(arkPaddle.width / 2, Math.min(canvas.width - arkPaddle.width / 2, (event.clientX - bounds.left) * canvas.width / bounds.width));
-  });
+  }
+  canvas.addEventListener("mousemove", movePaddleToPointer);
+  canvas.addEventListener("pointermove", movePaddleToPointer);
   window.addEventListener("gamepalettechange", drawCurrentGame);
 
   updateInterface("snake");

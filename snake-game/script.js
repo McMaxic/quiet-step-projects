@@ -414,6 +414,37 @@
   }
 
   startButton.addEventListener("click", startGame);
+  document.querySelectorAll(".snake-touch-key").forEach((button) => {
+    let repeatTimer = null;
+    const stopRepeat = () => {
+      if (repeatTimer !== null) { clearInterval(repeatTimer); repeatTimer = null; }
+    };
+    const release = () => {
+      stopRepeat();
+      if (button.dataset.pressed !== "true") return;
+      button.dataset.pressed = "false";
+      button.classList.remove("pressed");
+      document.dispatchEvent(new KeyboardEvent("keyup", { key: button.dataset.touchKey, bubbles: true }));
+    };
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      if (button.dataset.pressed === "true") return;
+      button.dataset.pressed = "true";
+      button.classList.add("pressed");
+      if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+      const key = button.dataset.touchKey;
+      document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      if (window.activeArcadeGame === "ricochet" && (key === "ArrowLeft" || key === "ArrowRight")) {
+        stopRepeat();
+        repeatTimer = setInterval(() => {
+          document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        }, 80);
+      }
+    });
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+  });
   document.getElementById("restartButton").addEventListener("click", restart);
   const settingsDialog = document.getElementById("settingsDialog");
   function openSettings() {
