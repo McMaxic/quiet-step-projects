@@ -375,6 +375,7 @@
     if (!mini) return;
     mini.state = win ? "won" : "lost";
     if (window.SFX) SFX.play(win ? "win" : "lose");
+    if (window.PROGRESS && mini && mini.game) { PROGRESS.add("arcade100.total"); if (win) { PROGRESS.add("arcade100.wins"); PROGRESS.list("arcade100.passed", mini.game.id); } }
     miniTouchControls.hidden = true;
     cancelAnimationFrame(miniFrame);
     document.getElementById("microStatus").textContent = win ? "ПРОЙДЕНО" : "ПОПРОБУЙ ЕЩЁ";
