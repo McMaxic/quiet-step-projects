@@ -1,6 +1,7 @@
 :root { color-scheme:dark; --bg:#111310; --panel:#191b17; --line:#2c2f28; --text:#e9e8df; --muted:#929488; --quiet:#686b61; --accent:#aab18b; font-family:"Manrope","Segoe UI",sans-serif; }
 * { box-sizing:border-box; }
-body { margin:0; min-width:320px; min-height:100vh; color:var(--text); background:radial-gradient(ellipse at 48% -24%,#282a23 0%,#171914 38%,var(--bg) 76%); }
+html { overflow-x:hidden; overflow-x:clip; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { margin:0; min-width:0; min-height:100vh; overflow-x:hidden; overflow-x:clip; color:var(--text); background:radial-gradient(ellipse at 48% -24%,#282a23 0%,#171914 38%,var(--bg) 76%); }
 button,a,input,textarea,select { font:inherit; } button { color:inherit; }
 .app-shell { width:min(1120px,calc(100% - 72px)); margin:0 auto; }
 .topbar,.top-note,.eyebrow,.back-link,.section-kicker,.card-label,.streak-row,.week-legend,.save-status,.dialog-kicker,.page-footer,.activity-category,.activity-progress-copy { font-family:"DM Mono",monospace; }
@@ -64,3 +65,8 @@ dialog { color:var(--text); border:1px solid #3a3d33; background:#191b17; box-sh
 @media(max-width:560px){.app-shell{width:calc(100% - 28px)}.topbar{height:58px}.brand{font-size:8px}.top-links{gap:4px}.back-link{font-size:6px;padding:8px 6px}.calories-link{font-size:6px;padding:8px 5px}.hero{padding:27px 0 18px}.hero-row{grid-template-columns:1fr;gap:12px}.hero-row p{justify-self:start;margin:0;font-size:11px}h1{font-size:42px}.date-bar{min-height:53px}.tracker-layout{gap:15px}.activity-card{grid-template-columns:36px minmax(0,1fr);gap:9px;padding:10px}.activity-icon{width:35px;height:35px}.activity-info{grid-column:2}.activity-controls{grid-column:2;justify-content:flex-end}.activity-heading h3{font-size:10px}.activity-category{font-size:6px}.insights-column{grid-template-columns:1fr}.progress-card{grid-row:auto}.note-card{grid-column:auto}.calorie-heading{align-items:flex-start;flex-direction:column}.calorie-goal{width:100%;justify-content:space-between}.calorie-form{grid-template-columns:1fr 1fr}.calorie-entry{grid-template-columns:63px minmax(0,1fr) auto 22px;gap:5px}.page-footer{font-size:6px}}
 .page-footer .powered-by { color:#7f8277; font-size:7px; letter-spacing:.08em; white-space:nowrap; }
 @media(max-width:560px){.page-footer .powered-by{width:100%;text-align:right;font-size:6px}}
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse), (max-width: 900px) {
+    input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], textarea, select { font-size: 16px; }
+  }
+}
