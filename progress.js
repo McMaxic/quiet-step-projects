@@ -1,0 +1,3 @@
+(function(){var K='tihiy-khod.progress',s={};try{s=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){s={};}
+function save(){try{localStorage.setItem(K,JSON.stringify(s));}catch(e){}}
+window.PROGRESS={get:function(k,d){return k in s?s[k]:(d===undefined?null:d);},set:function(k,v){s[k]=v;save();},add:function(k,n){s[k]=(typeof s[k]==='number'?s[k]:0)+(n==null?1:n);save();},list:function(k,v){var a=s[k]||(s[k]=[]);if(v!==undefined&&v!==null&&a.indexOf(v)<0){a.push(v);save();}return a;},all:function(){return JSON.parse(JSON.stringify(s));},clear:function(){s={};save();}};})();
