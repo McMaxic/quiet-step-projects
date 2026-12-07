@@ -86,7 +86,7 @@ as $$
 declare me uuid:=auth.uid(); r public.game_rooms%rowtype; n integer;
 begin
   if me is null then raise exception 'Authentication required'; end if;
-  select * into r from public.game_rooms where room_code=upper(btrim(coalesce(p_room_code,''))) and status<>'closed' and created_at>now()-interval '24 hours' for update;
+  select r0.* into r from public.game_rooms r0 where r0.room_code=upper(btrim(coalesce(p_room_code,''))) and r0.status<>'closed' and r0.created_at>now()-interval '24 hours' for update;
   if not found then raise exception 'Room not found or no longer waiting'; end if;
   if exists(select 1 from public.room_members where room_members.room_id=r.id and user_id=me) then return query select r.id,r.room_code; return; end if;
   if r.status<>'waiting' then raise exception 'Room already started'; end if;
