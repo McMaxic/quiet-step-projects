@@ -11,12 +11,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="../" aria-label="Тихий ход — на главную"><span class="brand-mark" aria-hidden="true"></span><span>ТИХИЙ ХОД<span class="dot">.</span></span></a>
-    <a class="back-link" href="../">← НА ГЛАВНУЮ</a>
+    <nav class="account-nav"><a class="back-link" href="../rooms/">КОМНАТЫ</a><a class="back-link" href="../">← НА ГЛАВНУЮ</a></nav>
   </header>
 
   <main class="account-shell">
@@ -135,7 +135,7 @@
   <script src="../progress.js?v=2"></script>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

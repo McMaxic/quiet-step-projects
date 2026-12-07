@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="description" content="Игровые комнаты и совместная игра в Тихом ходе." />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="stylesheet" href="style.css?v=1" />
+  <title>Комнаты — Тихий ход</title>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="../">ТИХИЙ ХОД<span>.</span></a><nav><a href="../account/">АККАУНТ</a><a href="../">НА ГЛАВНУЮ</a></nav></header>
+  <main class="rooms-shell">
+    <p class="eyebrow">НАСТОЯЩИЕ ИГРОКИ · СЕТЕВОЕ ПОДКЛЮЧЕНИЕ</p>
+    <h1>Игровые комнаты<span>.</span></h1>
+    <p id="status" class="status" role="status" aria-live="polite">Подключаюсь…</p>
+    <section id="signInHint" class="panel" hidden>
+      <h2>Войди, чтобы играть онлайн</h2><p>Комнаты доступны только подтверждённым аккаунтам.</p><a class="button-link" href="../account/">Войти в аккаунт</a>
+    </section>
+    <section id="lobby" class="panel" hidden>
+      <div class="lobby-grid">
+        <form id="createRoomForm" class="room-form">
+          <p class="eyebrow">НОВАЯ КОМНАТА</p><h2>Создать игру</h2>
+          <label class="check-row"><input id="privateRoom" type="checkbox" checked /> Приватная комната по коду</label>
+          <button type="submit">Создать комнату</button>
+        </form>
+        <form id="joinRoomForm" class="room-form">
+          <p class="eyebrow">ЕСТЬ КОД?</p><h2>Подключиться</h2>
+          <label for="roomCode">Код комнаты</label><input id="roomCode" required minlength="6" maxlength="6" pattern="[A-Fa-f0-9]{6}" autocomplete="off" />
+          <button type="submit">Войти в комнату</button>
+        </form>
+      </div>
+      <section class="open-rooms"><h2>Открытые комнаты</h2><div id="openRooms" class="room-list"><p class="empty">Загружаю список…</p></div></section>
+    </section>
+
+    <section id="roomView" class="room-layout" hidden>
+      <section class="panel game-panel">
+        <div class="room-heading"><div><p class="eyebrow">КОД КОМНАТЫ</p><h2 id="currentCode">------</h2></div><button id="copyCode" class="secondary" type="button">Скопировать код</button></div>
+        <div id="roomStatus" class="room-status"></div>
+        <div id="players" class="players-list"></div>
+        <section class="mini-game" aria-labelledby="gameTitle"><p class="eyebrow">СЕРВЕР ПРОВЕРЯЕТ КАЖДЫЙ ХОД</p><h3 id="gameTitle">Крестики-нолики</h3><div id="board" class="board" role="grid" aria-label="Игровое поле"></div><p id="turnLabel" class="turn-label"></p></section>
+        <button id="leaveRoom" class="secondary leave-button" type="button">Покинуть комнату</button>
+      </section>
+      <section class="panel chat-panel" aria-labelledby="chatTitle"><p class="eyebrow">КОМНАТА · ЧАТ</p><h2 id="chatTitle">Сообщения</h2><div id="messages" class="messages" aria-live="polite"></div><form id="messageForm" class="message-form"><label class="sr-only" for="messageInput">Сообщение в чат комнаты</label><input id="messageInput" maxlength="500" required placeholder="Напиши сообщение…" autocomplete="off" /><button type="submit">Отправить</button></form></section>
+    </section>
+  </main>
+  <footer class="footer">ТИХИЙ ХОД · СЕТЕВАЯ ИГРА</footer>
+  <script src="../progress.js?v=2"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="../vendor/supabase-js-2.120.0.js"></script>
+  <script src="script.js?v=1"></script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
+</body>
+</html>

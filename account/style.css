@@ -22,6 +22,7 @@ button { color: inherit; }
 .dot, h1 span { color: #bdbdbd; }
 .back-link, .eyebrow, .privacy-note, .setup-note, .page-footer { font-family: "DM Mono", monospace; }
 .back-link { padding: 9px 11px; border: 1px solid var(--line); color: #bdbdbd; font-size: 9px; letter-spacing: .08em; }
+.account-nav { display:flex; align-items:center; gap:7px; }
 .back-link:hover, .secondary-button:hover { border-color: #777; color: var(--text); }
 .account-shell { width: min(620px, 100%); margin: 0 auto; padding: 55px 0 40px; }
 .intro { margin-bottom: 24px; }
