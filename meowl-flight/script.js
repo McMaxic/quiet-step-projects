@@ -91,6 +91,7 @@
 
   function startGame() {
   if (window.SFX) SFX.play("start");
+    if (window.PROGRESS && state !== "paused") PROGRESS.add("meowl.starts");
     if (state === "playing") return;
     if (state === "paused") {
       state = "playing";
@@ -159,6 +160,7 @@
       best = distance;
       bestValue.textContent = `${best} м`;
       localStorage.setItem(bestKey, String(best));
+      if (window.PROGRESS) PROGRESS.set("meowl.best", best);
     }
 
     for (const feather of feathers) {
@@ -166,6 +168,7 @@
         feather.found = true;
         collected += 1;
         featherValue.textContent = `${collected} / ${goalFeathers}`;
+        if (window.PROGRESS) PROGRESS.add("meowl.feathers");
       }
     }
 
@@ -174,13 +177,14 @@
     for (const place of landmarks) {
       const distanceToPlace = Math.hypot(place.x - player.x, place.y - player.y);
       if (distanceToPlace < nearestDistance) { nearestDistance = distanceToPlace; nearest = place; }
-      if (!place.found && distanceToPlace < 150) place.found = true;
+      if (!place.found && distanceToPlace < 150) { place.found = true; if (window.PROGRESS) PROGRESS.list("meowl.landmarks", place.name); }
     }
     landmarkValue.textContent = nearest ? `${nearest.name} · ${Math.round(nearestDistance / 10)} м` : "—";
 
     const nest = landmarks[landmarks.length - 1];
     if (!goalFound && collected >= goalFeathers && Math.hypot(nest.x - player.x, nest.y - player.y) < 155) {
       goalFound = true;
+      if (window.PROGRESS) { PROGRESS.list("meowl.checkpoints", "nest"); PROGRESS.set("meowl.completed", true); }
       setStatus("ГНЕЗДО НАЙДЕНО · ЛЕТИ ДАЛЬШЕ", true);
     }
   }

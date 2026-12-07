@@ -87,7 +87,14 @@
   const dialog=document.getElementById("playDialog");
   const canvas=document.getElementById("experienceCanvas");
   const ctx=canvas.getContext("2d");
-  const W=canvas.width,H=canvas.height;
+  const W=900,H=560;
+  function fitCanvas(){
+    const dpr=Math.max(1,Math.min(window.devicePixelRatio||1,2.5));
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  fitCanvas();
+  window.addEventListener("resize",()=>{fitCanvas();draw();});
   let filter="all", favorites=new Set(), current=null, state="ready", raf=0, last=0, elapsed=0, strokes=[], particles=[], objects=[], pointer=null;
 
   try{favorites=new Set(JSON.parse(localStorage.getItem("quiet-relax-favorites")||"[]"));}catch(_){favorites=new Set();}
@@ -247,7 +254,7 @@
   grid.addEventListener("click",event=>{const fav=event.target.closest("[data-fav]");if(fav){event.stopPropagation();toggleFavorite(fav.dataset.fav);return;}const card=event.target.closest(".relax-card");if(card)openGame(games.find(g=>g.id===card.dataset.id));});
   grid.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){const card=event.target.closest(".relax-card");if(card){event.preventDefault();openGame(games.find(g=>g.id===card.dataset.id));}}});
   function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);localStorage.setItem("quiet-relax-favorites",JSON.stringify([...favorites]));render();}
-   function openGame(game){current=game;document.getElementById("playCategory").textContent=game.categoryLabel;document.getElementById("playTitle").textContent=game.title;document.getElementById("overlayTitle").textContent=game.title;document.getElementById("overlayText").textContent=game.detail;document.getElementById("experienceHint").textContent=experienceControls(game);dialog.showModal();resetExperience();const passive=game.engine==="shore";document.getElementById("resetGame").hidden=passive;if(passive)startCurrent();}
+   function openGame(game){current=game;if(window.PROGRESS){PROGRESS.add("relax.starts");PROGRESS.set("relax.last",game.id);}document.getElementById("playCategory").textContent=game.categoryLabel;document.getElementById("playTitle").textContent=game.title;document.getElementById("overlayTitle").textContent=game.title;document.getElementById("overlayText").textContent=game.detail;document.getElementById("experienceHint").textContent=experienceControls(game);dialog.showModal();resetExperience();const passive=game.engine==="shore";document.getElementById("resetGame").hidden=passive;if(passive)startCurrent();}
    function experienceControls(game){const hints={breath:["Наблюдай за кругом; SPACE — отметить выдох.","SPACE — нажми на выдохе, чтобы раскрыть квадрат.","Касайся луны, чтобы мягко менять её фазу.","Веди пальцем или мышью, направляя волну.","SPACE — синхронизируй орбитальные кольца."],ripple:["Кликни по воде, создавая кольца.","Зажми лист и перетащи его по глади.","Касайся пузырьков, чтобы они тихо лопались.","Кликай по воде и создавай волны.","Касайся точек по очереди."],draw:["Рисуй свободно.","Ставь точки, создавая садовый узор.","Нажимай, чтобы рассыпать цветные круги.","Нарисуй линию и смотри, как она уплывает.","Рисуй, а симметричная половина появится сама."],sand:["Проведи борозду по песку.","Расставляй камешки лёгкими касаниями.","Рисуй поперёк волн песчаной гряды.","Оставь тонкий след одним движением.","Нарисуй круги на песке."],garden:["Расцвети все места сада.","Сажай цветы в нужном порядке.","Расположи ночные цветы полукругом.","Посади по цветку в три горшка.","Расцвети сад и дождись бабочек."],shore:["Только смотри — ничего не нужно нажимать."]};return hints[game.engine]?.[game.variant]||game.controls;}
   function resetExperience(){cancelAnimationFrame(raf);state="ready";elapsed=0;particles=[];objects=[];strokes=[];pointer=null;prepareExperience();draw();document.getElementById("experienceOverlay").classList.remove("hidden");}
   document.getElementById("beginGame").addEventListener("click",startCurrent);
@@ -283,5 +290,29 @@
   document.addEventListener("keydown",event=>{if(!dialog.open||state!=="playing")return;if(current.engine==="breath"&&event.code==="Space"){event.preventDefault();markBreath();}});
   function render(){const shown=filtered();grid.innerHTML=shown.map(g=>`<article class="relax-card" data-id="${g.id}" style="--relax-accent:${g.accent}" tabindex="0" role="button" aria-label="Открыть ${safe(g.title)}"><div class="relax-card-top"><span class="game-number">ИГРА ${String(g.number).padStart(2,"0")}</span><button class="relax-fav ${favorites.has(g.id)?"active":""}" data-fav="${g.id}" type="button" aria-label="Избранное">${favorites.has(g.id)?"♥":"♡"}</button></div><span class="relax-icon">${g.icon}</span><h3>${safe(g.title)}</h3><p>${safe(g.description)}</p><span class="game-category">${g.categoryLabel}</span></article>`).join("");count.textContent=`${shown.length} ${shown.length===1?"занятие":shown.length<5?"занятия":"занятий"}`;empty.hidden=shown.length>0;grid.hidden=shown.length===0;}
 
+  const progressEl=document.getElementById("experienceProgress");
+  function completionText(value){const m=String(value||"").match(/(\d+)\s*\/\s*(\d+)/);return m?Number(m[1])>0&&m[1]===m[2]:/ГОТОВО|РАЗЛЕТЕЛИСЬ/.test(value||"");}
+  function markPassedCards(){
+    if(!window.PROGRESS)return;
+    let passed=[];
+    try{passed=PROGRESS.list("relax.passed")||[];}catch(_){return;}
+    document.querySelectorAll(".relax-card").forEach(card=>{
+      const done=passed.indexOf(card.dataset.id)>=0;
+      let badge=card.querySelector(".relax-passed");
+      if(done&&!badge){
+        badge=document.createElement("span");
+        badge.className="relax-passed";
+        badge.textContent="✓ пройдено";
+        badge.style.cssText="position:absolute;right:10px;bottom:10px;z-index:2;font-size:10px;color:var(--relax-accent,#aab18b);background:rgba(0,0,0,.45);padding:2px 6px;border-radius:4px";
+        card.style.position=card.style.position||"relative";
+        card.appendChild(badge);
+      }else if(!done&&badge)badge.remove();
+    });
+  }
+  if(progressEl&&window.MutationObserver){
+    new MutationObserver(()=>{if(current&&completionText(progressEl.textContent)&&window.PROGRESS){PROGRESS.list("relax.passed",current.id);markPassedCards();}}).observe(progressEl,{childList:true,characterData:true,subtree:true});
+  }
+  if(window.MutationObserver){new MutationObserver(markPassedCards).observe(grid,{childList:true});}
   render();
+  markPassedCards();
 })();

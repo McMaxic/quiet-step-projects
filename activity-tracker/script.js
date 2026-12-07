@@ -51,8 +51,20 @@
   }
 
   function setEntry(date, id, amount) {
+    const item = data.activities.find((activity) => activity.id === id);
     if (!data.days[date]) data.days[date] = {};
+    const previous = Number(data.days[date][id] || 0);
     data.days[date][id] = Math.max(0, Math.min(999, amount));
+    if (window.PROGRESS && item) {
+      const next = data.days[date][id];
+      if (next >= item.target && previous < item.target) {
+        PROGRESS.add("activity.completions");
+        PROGRESS.set("activity.last", item.title);
+        PROGRESS.list("activity.done", date + "|" + item.id);
+      }
+      PROGRESS.set("activity.doneToday", doneCount(todayKey));
+      PROGRESS.set("activity.streak", currentStreak());
+    }
     save();
     render();
   }

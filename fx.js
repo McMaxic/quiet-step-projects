@@ -125,13 +125,33 @@
     }
   }, true);
 
-  // global mute toggle on "M", persisted; no visual change
+  function showMuteToast(isMuted) {
+    try {
+      if (!document.body) return;
+      var el = document.getElementById("fx-mute-toast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "fx-mute-toast";
+        el.setAttribute("role", "status");
+        el.setAttribute("aria-live", "polite");
+        el.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;font:600 12px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;color:#111310;background:#e9e8df;padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .18s ease;pointer-events:none";
+        document.body.appendChild(el);
+      }
+      el.textContent = isMuted ? "Звук выключен · M" : "Звук включён · M";
+      el.style.opacity = "1";
+      clearTimeout(showMuteToast.timer);
+      showMuteToast.timer = setTimeout(function () { el.style.opacity = "0"; }, 1400);
+    } catch (e) {}
+  }
+
+  // global mute toggle on "M", persisted; brief on-screen confirmation only
   document.addEventListener("keydown", function (event) {
     var k = (event.key || "").toLowerCase();
     if (k !== "m" || event.repeat) return;
     var tag = (document.activeElement && document.activeElement.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || (document.activeElement && document.activeElement.isContentEditable)) return;
     api.toggleMuted();
+    showMuteToast(muted);
   }, true);
 
   // keep working on keyboard-only sessions

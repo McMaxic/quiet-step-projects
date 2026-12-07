@@ -89,6 +89,12 @@
     };
     state.petCount += 1;
     state.affection = Math.min(100, state.affection + (action === "pet" ? 5 : action === "feed" ? 12 : 9));
+    if (window.PROGRESS) {
+      PROGRESS.add("click.petActions");
+      PROGRESS.set("click.pet", state.pet);
+      PROGRESS.set("click.affection", state.affection);
+      if (state.affection >= 100) PROGRESS.list("click.achievements", "affection100");
+    }
     renderPet();
     save();
     speak(messages[action], action === "feed" ? "happy" : "bounce");
@@ -107,6 +113,7 @@
         bubble.classList.add("popped");
         state.bubblePops += 1;
         $("#bubbleCount").textContent = String(state.bubblePops);
+        if (window.PROGRESS) PROGRESS.add("click.bubbles");
         save();
         window.setTimeout(() => bubble.classList.remove("popped"), 850);
       });
@@ -123,6 +130,7 @@
     spinnerButton.classList.add("spinning");
     state.spins += 1;
     $("#spinCount").textContent = String(state.spins);
+    if (window.PROGRESS) PROGRESS.add("click.spins");
     save();
   }
 
@@ -132,6 +140,7 @@
     $("#lampButton").setAttribute("aria-pressed", String(state.lamp));
     $("#lampButton").setAttribute("aria-label", state.lamp ? "Выключить ночник" : "Включить ночник");
     $("#lampStatus").textContent = state.lamp ? "включён" : "выключен";
+    if (window.PROGRESS) PROGRESS.set("click.lamp", state.lamp);
     save();
   }
 
