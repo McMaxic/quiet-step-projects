@@ -96,7 +96,7 @@ begin
     select p.id, p.username, p.display_name, p.avatar_url
     from public.profiles p
     where p.id <> auth.uid()
-      and p.username like q || '%'
+      and p.username like (q || '%')
       and not exists (
         select 1 from public.user_blocks b
         where (b.blocker_id = auth.uid() and b.blocked_id = p.id)
