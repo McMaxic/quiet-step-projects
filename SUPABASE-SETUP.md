@@ -26,7 +26,7 @@ where id = 'REPLACE_WITH_VERIFIED_AUTH_USER_UUID'
 on conflict (user_id, role) do nothing;
 ```
 
-The admin page is read-only at this stage. User bans and game-catalog changes are intentionally not exposed until their server-side enforcement is implemented.
+The admin page can inspect player activity and publish global or player-specific plain-text events. User bans and game-catalog changes are intentionally not exposed until their server-side enforcement is implemented.
 
 Game-event rows contain only the player ID, event type, game slug, optional reported score, and server timestamp. The browser can falsify score reports; use them for activity summaries, not prizes or trusted leaderboards. Platform announcements are plain text and are rendered as text, never HTML.
 
