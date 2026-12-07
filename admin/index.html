@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Администрирование — Тихий ход</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../">ТИХИЙ ХОД<span>.</span></a>
+    <nav><a href="../account/">АККАУНТ</a><a href="../">НА ГЛАВНУЮ</a></nav>
+  </header>
+  <main class="admin-shell">
+    <p class="eyebrow">ЗАКРЫТЫЙ РАЗДЕЛ · ДОСТУП ПРОВЕРЯЕТ SUPABASE</p>
+    <h1>Панель администратора<span>.</span></h1>
+    <p id="status" class="status" role="status" aria-live="polite">Проверяю права…</p>
+    <section id="dashboard" hidden>
+      <div id="stats" class="stats-grid"></div>
+      <section class="panel" aria-labelledby="usersHeading">
+        <div class="panel-head"><h2 id="usersHeading">Пользователи</h2><form id="searchForm"><label class="sr-only" for="userSearch">Поиск по никнейму</label><input id="userSearch" maxlength="24" placeholder="Поиск по нику" /><button type="submit">Найти</button></form></div>
+        <div class="table-wrap"><table><thead><tr><th>Никнейм</th><th>Имя</th><th>Дата регистрации</th><th>Роль</th></tr></thead><tbody id="userRows"></tbody></table></div>
+        <p id="emptyUsers" class="empty" hidden>Пользователи не найдены.</p>
+        <div class="pagination"><button id="previousPage" type="button" disabled>Назад</button><span id="pageLabel">Страница 1</span><button id="nextPage" type="button" disabled>Дальше</button></div>
+      </section>
+      <p class="notice">Это пока read-only обзор. Выдача ролей, баны и изменение каталога не доступны из браузера.</p>
+    </section>
+    <p id="accessDenied" class="denied" hidden>Доступ закрыт. Войди в аккаунт, которому владелец проекта выдал роль администратора.</p>
+  </main>
+  <footer class="footer">ТИХИЙ ХОД · АДМИНИСТРИРОВАНИЕ</footer>
+  <script src="../supabase-config.js"></script>
+  <script src="../vendor/supabase-js-2.120.0.js"></script>
+  <script src="script.js?v=1"></script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
+</body>
+</html>

@@ -31,6 +31,9 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 54px); line-height: 1.05; font-weigh
 .panel { padding: clamp(20px, 5vw, 34px); border: 1px solid #363636; background: linear-gradient(145deg, #1d1d1d, #171717); box-shadow: 0 20px 70px rgba(0,0,0,.2); }
 .panel[hidden], form[hidden] { display: none; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.profile-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+.admin-link { display:inline-flex; align-items:center; justify-content:center; }
+.admin-link[hidden] { display:none; }
 .panel-heading .eyebrow { margin-bottom: 6px; }
 h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.035em; }
 .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 21px; padding: 4px; border: 1px solid #333; background: #131313; }

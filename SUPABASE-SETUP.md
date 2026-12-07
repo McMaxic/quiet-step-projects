@@ -8,8 +8,24 @@ In Supabase Dashboard, open **SQL Editor → New query**. Run the migrations in 
 
 - `supabase/migrations/202612070001_profiles.sql`
 - `supabase/migrations/202612070002_friends.sql`
+- `supabase/migrations/202612070003_admin_panel.sql`
 
-The first migration creates the profile table, profile-on-signup trigger, and row-level security. The second creates friend requests, accepted friendships, and block lists with RLS and authenticated-only RPCs. Profile discovery is bounded to ten nickname-prefix results; email addresses are never returned by profile or friend RPCs.
+The first migration creates the profile table, profile-on-signup trigger, and row-level security. The second creates friend requests, accepted friendships, and block lists with RLS and authenticated-only RPCs. Profile discovery is bounded to ten nickname-prefix results; email addresses are never returned by profile or friend RPCs. The third adds a private admin-role table and read-only, server-checked admin RPCs.
+
+## First administrator
+
+Create and confirm your own account first. Then, as the project owner in SQL Editor, grant the role only to that verified Auth user UUID (never by a display name or a client-side value):
+
+```sql
+insert into public.user_roles (user_id, role, granted_by)
+select id, 'admin', id
+from auth.users
+where id = 'REPLACE_WITH_VERIFIED_AUTH_USER_UUID'
+  and email_confirmed_at is not null
+on conflict (user_id, role) do nothing;
+```
+
+The admin page is read-only at this stage. User bans and game-catalog changes are intentionally not exposed until their server-side enforcement is implemented.
 
 ## 2. Configure email authentication redirects
 

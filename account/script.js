@@ -105,6 +105,8 @@
       return;
     }
     fillProfile(data, session.user);
+    const { data: isAdmin } = await client.rpc("is_project_admin");
+    document.getElementById("adminPanelLink").hidden = isAdmin !== true;
     showMessage("Ты вошёл. Профиль хранится в Supabase.", "success");
     await loadSocial();
   }
