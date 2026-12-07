@@ -37,6 +37,9 @@
     const code = error && error.code;
     if (code === "23505") return "Этот никнейм уже занят. Выбери другой.";
     if (code === "PGRST205" || code === "42P01") return "Таблица профилей ещё не создана. Администратору нужно применить миграцию Supabase.";
+    if ((operation === "signup" || operation === "recovery") && error && (error.status === 429 || /email.{0,30}rate limit|rate limit.{0,30}email|over_email_send_rate_limit/i.test(error.message || ""))) {
+      return "Supabase временно ограничил отправку писем: сейчас лимит проекта — 2 письма в час. Подожди сброса лимита; повторные попытки не помогут. Для большего лимита нужен свой SMTP-сервис.";
+    }
     if (error && /pending request already exists/i.test(error.message || "")) return "Между вами уже есть ожидающая заявка.";
     if (error && /already friends/i.test(error.message || "")) return "Вы уже друзья.";
     if (error && /rate limit/i.test(error.message || "")) return "Слишком много заявок за короткое время. Попробуй позже.";
@@ -45,6 +48,7 @@
     if (operation === "signup") return "Не удалось создать аккаунт. Проверь данные и попробуй ещё раз.";
     if (operation === "recovery") return "Не удалось отправить ссылку. Проверь адрес почты и настройки Supabase Auth.";
     if (operation === "profile") return "Не удалось сохранить профиль. Проверь никнейм и попробуй ещё раз.";
+    if (error && /rate limit/i.test(error.message || "")) return "Слишком много действий за короткое время. Попробуй позже.";
     if (error && error.message && /fetch|network|failed to/i.test(error.message)) return "Нет соединения с сервером. Проверь интернет и повтори попытку.";
     return "Не удалось выполнить действие. Попробуй ещё раз.";
   }

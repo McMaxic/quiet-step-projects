@@ -37,6 +37,8 @@ In **Authentication → URL Configuration**:
 
 In **Authentication → Providers → Email**, make sure email/password sign-up is enabled. Supabase Auth sends confirmation and recovery messages; deliverability depends on the project's email settings and limits.
 
+The built-in email sender on this project is currently limited to **2 emails per hour**. To raise practical delivery limits, configure a custom SMTP provider in Supabase; simply raising the dashboard counter does not increase the built-in provider's capacity.
+
 ## 3. Verify
 
 After deploying the account page, create a test account with an email address you control, confirm the email, sign out, sign in again, save a profile edit, and test requests with a second account you control. Confirm profile rows appear in `public.profiles`. Do not test with another person's email.
