@@ -218,7 +218,7 @@
   function render() {
     const visible = filteredGames();
     gameGrid.innerHTML = visible.map((game) => `
-      <article class="game-card" data-id="${game.id}" style="--game-accent:${game.accent}" tabindex="0" role="button" aria-label="Открыть игру ${escapeHtml(game.title)}">
+      <article class="game-card" data-id="${game.id}" style="--game-accent:${game.accent}" tabindex="0" role="button">
         <div class="card-top"><span class="game-number">ИГРА ${String(game.number).padStart(3, "0")}</span><button class="favorite-button ${favorites.has(game.id) ? "active" : ""}" type="button" data-favorite="${game.id}" aria-label="${favorites.has(game.id) ? "Убрать из" : "Добавить в"} избранное">${favorites.has(game.id) ? "♥" : "♡"}</button></div>
         <span class="game-icon" aria-hidden="true">${game.icon}</span><h3>${escapeHtml(game.title)}</h3><p>${escapeHtml(game.description || game.detail)}</p>
         <div class="game-meta"><span class="game-tag">${game.categoryLabel}</span><span>${game.legacy ? "АРКАДА" : game.difficulty}</span></div>
