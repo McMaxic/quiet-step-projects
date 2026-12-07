@@ -1,6 +1,6 @@
 /* Тихий ход — network-first cache with safe, same-project cleanup. */
 const CACHE_PREFIX = "tihiy-khod-";
-const CACHE = "tihiy-khod-v3";
+const CACHE = "tihiy-khod-v4";
 const CORE = [
   "./", "index.html", "style.css", "fx.js", "progress.js", "favicon.svg", "manifest.json",
   "arcade-100/", "arcade-100/index.html", "arcade-100/style.css", "arcade-100/script.js",
@@ -8,7 +8,9 @@ const CORE = [
   "relax-50/", "relax-50/index.html", "relax-50/style.css", "relax-50/script.js",
   "click-playground/", "click-playground/index.html", "click-playground/style.css", "click-playground/script.js",
   "snake-game/", "snake-game/index.html", "snake-game/style.css", "snake-game/script.js", "snake-game/arcade.js",
-  "meowl-flight/", "meowl-flight/index.html", "meowl-flight/style.css", "meowl-flight/script.js"
+  "meowl-flight/", "meowl-flight/index.html", "meowl-flight/style.css", "meowl-flight/script.js",
+  "account/", "account/index.html", "account/style.css", "account/script.js",
+  "supabase-config.js", "vendor/supabase-js-2.120.0.js"
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="description" content="Вход и профиль игрока в Тихом ходе." />
+  <title>Аккаунт — Тихий ход</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Тихий ход — на главную"><span class="brand-mark" aria-hidden="true"></span><span>ТИХИЙ ХОД<span class="dot">.</span></span></a>
+    <a class="back-link" href="../">← НА ГЛАВНУЮ</a>
+  </header>
+
+  <main class="account-shell">
+    <section class="intro" aria-labelledby="pageTitle">
+      <p class="eyebrow">ПРОФИЛЬ И СОХРАНЕНИЕ ПРОГРЕССА</p>
+      <h1 id="pageTitle">Твой аккаунт<span>.</span></h1>
+      <p class="intro-copy">Войди, чтобы подготовить профиль для друзей, достижений и синхронизации между устройствами.</p>
+    </section>
+
+    <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
+
+    <section id="authPanel" class="panel" aria-labelledby="authHeading">
+      <div class="panel-heading">
+        <div><p class="eyebrow">ТИХИЙ ХОД · ONLINE</p><h2 id="authHeading">Войти или создать аккаунт</h2></div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Выбери действие">
+        <button type="button" class="mode-button active" data-mode="login" aria-pressed="true">Вход</button>
+        <button type="button" class="mode-button" data-mode="signup" aria-pressed="false">Регистрация</button>
+      </div>
+
+      <form id="loginForm" class="form-stack" novalidate>
+        <label for="loginEmail">Электронная почта</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+        <label for="loginPassword">Пароль</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="8" />
+        <button class="primary-button" type="submit">Войти</button>
+        <button id="forgotPassword" class="text-button" type="button">Не помню пароль</button>
+      </form>
+
+      <form id="signupForm" class="form-stack" hidden novalidate>
+        <label for="signupDisplayName">Имя в профиле</label>
+        <input id="signupDisplayName" name="displayName" type="text" autocomplete="nickname" required minlength="1" maxlength="32" />
+        <label for="signupUsername">Уникальный никнейм</label>
+        <input id="signupUsername" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" aria-describedby="usernameHint" />
+        <small id="usernameHint">3–24 символа: латинские буквы, цифры и подчёркивание.</small>
+        <label for="signupEmail">Электронная почта</label>
+        <input id="signupEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+        <label for="signupPassword">Пароль</label>
+        <input id="signupPassword" name="password" type="password" autocomplete="new-password" required minlength="10" />
+        <small>Не менее 10 символов. Не используй пароль от других сайтов.</small>
+        <button class="primary-button" type="submit">Создать аккаунт</button>
+      </form>
+
+      <form id="recoveryForm" class="form-stack" hidden novalidate>
+        <p class="form-note">Отправим ссылку для восстановления на указанную почту.</p>
+        <label for="recoveryEmail">Электронная почта</label>
+        <input id="recoveryEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+        <button class="primary-button" type="submit">Отправить ссылку</button>
+        <button class="text-button" type="button" data-mode="login">Назад ко входу</button>
+      </form>
+
+      <form id="newPasswordForm" class="form-stack" hidden novalidate>
+        <p class="form-note">Ссылка подтверждена. Задай новый пароль.</p>
+        <label for="newPassword">Новый пароль</label>
+        <input id="newPassword" name="password" type="password" autocomplete="new-password" required minlength="10" />
+        <button class="primary-button" type="submit">Сохранить пароль</button>
+      </form>
+      <p class="privacy-note">Почта не показывается в публичном профиле. Пароли обрабатывает Supabase Auth; проект не хранит их в открытом виде.</p>
+    </section>
+
+    <section id="profilePanel" class="panel profile-panel" aria-labelledby="profileHeading" hidden>
+      <div class="panel-heading">
+        <div><p class="eyebrow">ЛИЧНЫЕ ДАННЫЕ</p><h2 id="profileHeading">Профиль игрока</h2></div>
+        <button id="signOutButton" class="secondary-button" type="button">Выйти</button>
+      </div>
+      <p id="accountEmail" class="account-email"></p>
+      <form id="profileForm" class="form-stack" novalidate>
+        <label for="profileDisplayName">Имя в профиле</label>
+        <input id="profileDisplayName" name="displayName" type="text" required minlength="1" maxlength="32" />
+        <label for="profileUsername">Никнейм</label>
+        <input id="profileUsername" name="username" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" />
+        <label for="profileBio">О себе <span class="optional">необязательно</span></label>
+        <textarea id="profileBio" name="bio" rows="4" maxlength="240"></textarea>
+        <button class="primary-button" type="submit">Сохранить профиль</button>
+      </form>
+      <p class="privacy-note">Публичны только имя, никнейм и описание. Адрес почты доступен только тебе.</p>
+    </section>
+
+    <p class="setup-note">Если регистрация пока не работает, администратору проекта нужно применить миграцию профилей в Supabase SQL Editor и добавить адрес этой страницы в разрешённые Auth Redirect URLs.</p>
+  </main>
+
+  <footer class="page-footer"><span>ТИХИЙ ХОД · ТВОЙ ТЕМП</span><span>АККАУНТЫ И ДАННЫЕ ЗАЩИЩЕНЫ ПРАВИЛАМИ БАЗЫ</span></footer>
+
+  <script src="../supabase-config.js"></script>
+  <script src="../vendor/supabase-js-2.120.0.js"></script>
+  <script src="script.js?v=1"></script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
+</body>
+</html>
