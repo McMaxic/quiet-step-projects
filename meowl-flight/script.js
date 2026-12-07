@@ -92,6 +92,7 @@
   function startGame() {
   if (window.SFX) SFX.play("start");
     if (window.PROGRESS && state !== "paused") PROGRESS.add("meowl.starts");
+    if (window.PROGRESS && state !== "paused") PROGRESS.event("game_started", "meowl-flight");
     if (state === "playing") return;
     if (state === "paused") {
       state = "playing";
@@ -185,6 +186,7 @@
     if (!goalFound && collected >= goalFeathers && Math.hypot(nest.x - player.x, nest.y - player.y) < 155) {
       goalFound = true;
       if (window.PROGRESS) { PROGRESS.list("meowl.checkpoints", "nest"); PROGRESS.set("meowl.completed", true); }
+      if (window.PROGRESS) { PROGRESS.event("game_completed", "meowl-flight"); PROGRESS.event("score_reported", "meowl-flight", distance); }
       setStatus("ГНЕЗДО НАЙДЕНО · ЛЕТИ ДАЛЬШЕ", true);
     }
   }

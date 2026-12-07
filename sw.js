@@ -1,6 +1,6 @@
 /* Тихий ход — network-first cache with safe, same-project cleanup. */
 const CACHE_PREFIX = "tihiy-khod-";
-const CACHE = "tihiy-khod-v6";
+const CACHE = "tihiy-khod-v8";
 const CORE = [
   "./", "index.html", "style.css", "fx.js", "progress.js", "favicon.svg", "manifest.json",
   "arcade-100/", "arcade-100/index.html", "arcade-100/style.css", "arcade-100/script.js",

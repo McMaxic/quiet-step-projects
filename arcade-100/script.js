@@ -361,6 +361,7 @@
   function startMini() {
     if (!mini) return;
     if (window.SFX) SFX.play("start");
+    if (window.PROGRESS) PROGRESS.event("game_started", "arcade-100");
     mini.state = "playing";
     miniTouchControls.hidden = !["dodge", "collect", "maze", "rhythm", "catcher", "balance"].includes(mini.game.engine);
     mini.time = 0;
@@ -376,6 +377,7 @@
     mini.state = win ? "won" : "lost";
     if (window.SFX) SFX.play(win ? "win" : "lose");
     if (window.PROGRESS && mini && mini.game) { PROGRESS.add("arcade100.total"); if (win) { PROGRESS.add("arcade100.wins"); PROGRESS.list("arcade100.passed", mini.game.id); } }
+    if (window.PROGRESS && mini && mini.game) { if (win) PROGRESS.event("game_completed", "arcade-100"); PROGRESS.event("score_reported", "arcade-100", Number(mini.score) || 0); }
     miniTouchControls.hidden = true;
     cancelAnimationFrame(miniFrame);
     document.getElementById("microStatus").textContent = win ? "ПРОЙДЕНО" : "ПОПРОБУЙ ЕЩЁ";

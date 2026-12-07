@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -120,6 +120,10 @@
           <summary>Заблокированные пользователи</summary>
           <div id="blockedList" class="social-list"><p class="empty-copy">Загрузка…</p></div>
         </details>
+        <section class="social-section" aria-labelledby="platformEventsHeading">
+          <h3 id="platformEventsHeading">События платформы</h3>
+          <div id="platformEvents" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+        </section>
       </div>
     </section>
 
@@ -128,9 +132,10 @@
 
   <footer class="page-footer"><span>ТИХИЙ ХОД · ТВОЙ ТЕМП</span><span>АККАУНТЫ И ДАННЫЕ ЗАЩИЩЕНЫ ПРАВИЛАМИ БАЗЫ</span></footer>
 
+  <script src="../progress.js?v=2"></script>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=6"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

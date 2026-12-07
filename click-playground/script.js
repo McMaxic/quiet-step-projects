@@ -88,6 +88,7 @@
       play: `${pets[state.pet].name} ${word}!`,
     };
     state.petCount += 1;
+    if (window.PROGRESS && state.petCount === 1) PROGRESS.event("game_started", "click-playground");
     state.affection = Math.min(100, state.affection + (action === "pet" ? 5 : action === "feed" ? 12 : 9));
     if (window.PROGRESS) {
       PROGRESS.add("click.petActions");

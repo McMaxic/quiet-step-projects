@@ -306,6 +306,7 @@
 
   function startGame() {
     if (window.PROGRESS) PROGRESS.add("snake.starts");
+    if (window.PROGRESS && state !== "paused") PROGRESS.event("game_started", "snake-game");
     if (window.activeArcadeGame !== "snake") return;
     if (state === "playing") return;
     if (state === "over") resetBoard();
@@ -379,6 +380,7 @@
 
   function completeChallenge() {
     if (window.PROGRESS) { PROGRESS.add("snake.wins"); PROGRESS.set("snake.best", best); }
+    if (window.PROGRESS) { PROGRESS.event("game_completed", "snake-game"); PROGRESS.event("score_reported", "snake-game", Number(best) || 0); }
     clearInterval(timer);
     state = "over";
     showOverlay("ИСПЫТАНИЕ ПРОЙДЕНО", "Отличный сбор!", `Ты собрал ${score} яблок. Попробуешь ещё раз?`, "Ещё попытка", "НАЖМИ ENTER, ЧТОБЫ ПОВТОРИТЬ", "ЦЕЛЬ ВЫПОЛНЕНА");

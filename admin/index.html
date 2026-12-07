@@ -9,7 +9,7 @@
   <title>Администрирование — Тихий ход</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="../manifest.json" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
   <header class="topbar">
@@ -24,18 +24,44 @@
       <div id="stats" class="stats-grid"></div>
       <section class="panel" aria-labelledby="usersHeading">
         <div class="panel-head"><h2 id="usersHeading">Пользователи</h2><form id="searchForm"><label class="sr-only" for="userSearch">Поиск по никнейму</label><input id="userSearch" maxlength="24" placeholder="Поиск по нику" /><button type="submit">Найти</button></form></div>
-        <div class="table-wrap"><table><thead><tr><th>Никнейм</th><th>Имя</th><th>Дата регистрации</th><th>Роль</th></tr></thead><tbody id="userRows"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Никнейм</th><th>Имя</th><th>Дата регистрации</th><th>Роль</th><th>Данные</th></tr></thead><tbody id="userRows"></tbody></table></div>
         <p id="emptyUsers" class="empty" hidden>Пользователи не найдены.</p>
         <div class="pagination"><button id="previousPage" type="button" disabled>Назад</button><span id="pageLabel">Страница 1</span><button id="nextPage" type="button" disabled>Дальше</button></div>
       </section>
-      <p class="notice">Это пока read-only обзор. Выдача ролей, баны и изменение каталога не доступны из браузера.</p>
+      <section id="playerDetails" class="panel detail-panel" hidden aria-labelledby="playerDetailsHeading">
+        <h2 id="playerDetailsHeading">Данные игрока</h2>
+        <div id="playerSummary" class="player-summary"></div>
+        <h3>Последние события</h3>
+        <div class="table-wrap"><table><thead><tr><th>Событие</th><th>Игра</th><th>Результат</th><th>Время</th></tr></thead><tbody id="playerEventRows"></tbody></table></div>
+        <p id="noPlayerEvents" class="empty" hidden>Событий пока нет.</p>
+      </section>
+      <section class="panel event-panel" aria-labelledby="eventsHeading">
+        <h2 id="eventsHeading">Опубликовать событие</h2>
+        <p class="notice">Сообщение появится в кабинете всем игрокам или выбранному игроку. Текст выводится как обычный текст, не HTML.</p>
+        <form id="eventForm" class="event-form">
+          <label for="eventType">Тип события</label>
+          <select id="eventType" required><option value="announcement">Объявление</option><option value="maintenance">Технические работы</option><option value="seasonal">Сезонное событие</option><option value="reward">Награда</option></select>
+          <label for="eventAudience">Кому</label>
+          <select id="eventAudience"><option value="global">Всем игрокам</option><option value="player">Одному игроку</option></select>
+          <label id="targetLabel" for="eventTarget" hidden>Игрок (из текущего списка)</label>
+          <select id="eventTarget" hidden></select>
+          <label for="eventTitle">Заголовок</label>
+          <input id="eventTitle" required minlength="3" maxlength="100" />
+          <label for="eventBody">Сообщение</label>
+          <textarea id="eventBody" required maxlength="1200" rows="4"></textarea>
+          <button type="submit">Опубликовать</button>
+        </form>
+        <h3>Опубликованные события</h3>
+        <div id="adminEvents" class="event-list"></div>
+      </section>
+      <p class="notice">Пароли, email и токены не отображаются. Баны и изменение каталога не доступны из браузера, пока не добавлена серверная обработка.</p>
     </section>
     <p id="accessDenied" class="denied" hidden>Доступ закрыт. Войди в аккаунт, которому владелец проекта выдал роль администратора.</p>
   </main>
   <footer class="footer">ТИХИЙ ХОД · АДМИНИСТРИРОВАНИЕ</footer>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=2"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

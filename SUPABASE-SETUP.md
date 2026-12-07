@@ -9,8 +9,9 @@ In Supabase Dashboard, open **SQL Editor → New query**. Run the migrations in 
 - `supabase/migrations/202612070001_profiles.sql`
 - `supabase/migrations/202612070002_friends.sql`
 - `supabase/migrations/202612070003_admin_panel.sql`
+- `supabase/migrations/202612070004_player_data_events.sql`
 
-The first migration creates the profile table, profile-on-signup trigger, and row-level security. The second creates friend requests, accepted friendships, and block lists with RLS and authenticated-only RPCs. Profile discovery is bounded to ten nickname-prefix results; email addresses are never returned by profile or friend RPCs. The third adds a private admin-role table and read-only, server-checked admin RPCs.
+The first migration creates the profile table, profile-on-signup trigger, and row-level security. The second creates friend requests, accepted friendships, and block lists with RLS and authenticated-only RPCs. Profile discovery is bounded to ten nickname-prefix results; email addresses are never returned by profile or friend RPCs. The third adds a private admin-role table and server-checked admin RPCs. The fourth adds player event telemetry and global or player-targeted announcements.
 
 ## First administrator
 
@@ -26,6 +27,8 @@ on conflict (user_id, role) do nothing;
 ```
 
 The admin page is read-only at this stage. User bans and game-catalog changes are intentionally not exposed until their server-side enforcement is implemented.
+
+Game-event rows contain only the player ID, event type, game slug, optional reported score, and server timestamp. The browser can falsify score reports; use them for activity summaries, not prizes or trusted leaderboards. Platform announcements are plain text and are rendered as text, never HTML.
 
 ## 2. Configure email authentication redirects
 

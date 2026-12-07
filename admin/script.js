@@ -7,6 +7,7 @@
   let client;
   let offset = 0;
   let query = "";
+  let visibleUsers = [];
   const pageSize = 50;
 
   function message(text, isError = false) {
@@ -49,6 +50,7 @@
     });
     if (error) throw error;
     const rows = data || [];
+    visibleUsers = rows;
     const body = document.getElementById("userRows");
     body.replaceChildren();
     rows.forEach((user) => {
@@ -62,19 +64,126 @@
       joined.textContent = Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleDateString("ru-RU");
       const role = document.createElement("td");
       role.textContent = user.is_admin ? "Администратор" : "Игрок";
-      tr.append(username, display, joined, role);
+      const actions = document.createElement("td");
+      const details = document.createElement("button");
+      details.type = "button";
+      details.className = "details-button";
+      details.textContent = "События";
+      details.addEventListener("click", () => {
+        document.getElementById("eventAudience").value = "player";
+        document.getElementById("eventAudience").dispatchEvent(new Event("change", { bubbles: true }));
+        document.getElementById("eventTarget").value = user.user_id;
+        void loadPlayer(user.user_id);
+      });
+      actions.appendChild(details);
+      tr.append(username, display, joined, role, actions);
       body.appendChild(tr);
     });
+    const target = document.getElementById("eventTarget");
+    const previous = target.value;
+    target.replaceChildren();
+    rows.forEach((user) => {
+      const option = document.createElement("option");
+      option.value = user.user_id;
+      option.textContent = "@" + user.username + " · " + user.display_name;
+      target.appendChild(option);
+    });
+    if (rows.some((user) => user.user_id === previous)) target.value = previous;
     document.getElementById("emptyUsers").hidden = rows.length > 0;
     document.getElementById("pageLabel").textContent = `Страница ${Math.floor(offset / pageSize) + 1}`;
     document.getElementById("previousPage").disabled = offset === 0;
     document.getElementById("nextPage").disabled = rows.length < pageSize;
   }
 
+  async function loadPlayer(userId) {
+    message("Загружаю профиль и историю…");
+    const [summary, events] = await Promise.all([
+      client.rpc("admin_player_summary", { p_user_id: userId }),
+      client.rpc("admin_player_events", { p_user_id: userId, p_limit: 50, p_offset: 0 })
+    ]);
+    if (summary.error || events.error) {
+      message("Не удалось загрузить данные игрока.", true);
+      return;
+    }
+    const profile = Array.isArray(summary.data) ? summary.data[0] : summary.data;
+    if (!profile) { message("Профиль не найден.", true); return; }
+    const summaryNode = document.getElementById("playerSummary");
+    summaryNode.replaceChildren();
+    [
+      ["Никнейм", "@" + profile.username],
+      ["Имя", profile.display_name],
+      ["О себе", profile.bio || "—"],
+      ["Запуски", profile.starts],
+      ["Завершения", profile.completions],
+      ["Сообщённые рекорды", profile.reported_scores],
+      ["Лучший сообщённый результат", profile.best_reported_score ?? "—"],
+      ["Регистрация", new Date(profile.joined_at).toLocaleDateString("ru-RU")]
+    ].forEach(([label, value]) => {
+      const item = document.createElement("div"); item.className = "summary-item";
+      const key = document.createElement("span"); key.textContent = label;
+      const val = document.createElement("strong"); val.textContent = String(value ?? "—");
+      item.append(key, val); summaryNode.appendChild(item);
+    });
+    const eventRows = document.getElementById("playerEventRows");
+    eventRows.replaceChildren();
+    (events.data || []).forEach((event) => {
+      const row = document.createElement("tr");
+      [event.event_type, event.game_slug, event.score ?? "—", new Date(event.occurred_at).toLocaleString("ru-RU")].forEach((value) => {
+        const cell = document.createElement("td"); cell.textContent = String(value); row.appendChild(cell);
+      });
+      eventRows.appendChild(row);
+    });
+    document.getElementById("noPlayerEvents").hidden = (events.data || []).length > 0;
+    document.getElementById("playerDetails").hidden = false;
+    document.getElementById("playerDetails").scrollIntoView({ behavior: "smooth", block: "start" });
+    message("События от игр — отчёты клиента, они не являются защищёнными от накрутки.");
+  }
+
+  async function loadPlatformEvents() {
+    const { data, error } = await client.rpc("admin_list_platform_events", { p_limit: 50, p_offset: 0 });
+    if (error) throw error;
+    const list = document.getElementById("adminEvents");
+    list.replaceChildren();
+    (data || []).forEach((event) => {
+      const item = document.createElement("article"); item.className = "event-item";
+      const heading = document.createElement("strong"); heading.textContent = event.title;
+      const kind = document.createElement("small"); kind.textContent = `${event.event_type} · ${event.audience === "global" ? "всем" : "игроку"}`;
+      const body = document.createElement("p"); body.textContent = event.body;
+      const date = document.createElement("time"); date.textContent = new Date(event.starts_at).toLocaleString("ru-RU");
+      item.append(heading, kind, body, date); list.appendChild(item);
+    });
+    if (!data?.length) { const empty = document.createElement("p"); empty.className="empty"; empty.textContent="Событий пока нет."; list.appendChild(empty); }
+  }
+
+  async function publishEvent(event) {
+    event.preventDefault();
+    const audience = document.getElementById("eventAudience").value;
+    const targetId = document.getElementById("eventTarget").value || null;
+    if (audience === "player" && !targetId) { message("Сначала найди игрока в списке.", true); return; }
+    const button = event.currentTarget.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      const { error } = await client.rpc("admin_publish_platform_event", {
+        p_event_type: document.getElementById("eventType").value,
+        p_audience: audience,
+        p_target_user_id: audience === "player" ? targetId : null,
+        p_title: document.getElementById("eventTitle").value.trim(),
+        p_body: document.getElementById("eventBody").value.trim()
+      });
+      if (error) { message("Не удалось опубликовать событие. Проверь текст и права.", true); return; }
+      document.getElementById("eventTitle").value = "";
+      document.getElementById("eventBody").value = "";
+      message("Событие опубликовано.");
+      await loadPlatformEvents();
+    } catch (_) {
+      message("Не удалось опубликовать событие. Проверь соединение и права.", true);
+    } finally { button.disabled = false; }
+  }
+
   async function refresh() {
     message("Загружаю административные данные…");
     try {
-      await Promise.all([loadStats(), loadUsers()]);
+      await Promise.all([loadStats(), loadUsers(), loadPlatformEvents()]);
       dashboard.hidden = false;
       denied.hidden = true;
       message("");
@@ -122,6 +231,12 @@
     offset += pageSize;
     await refresh();
   });
+  document.getElementById("eventAudience").addEventListener("change", (event) => {
+    const personal = event.currentTarget.value === "player";
+    document.getElementById("targetLabel").hidden = !personal;
+    document.getElementById("eventTarget").hidden = !personal;
+  });
+  document.getElementById("eventForm").addEventListener("submit", (event) => { void publishEvent(event); });
 
   void init();
 })();

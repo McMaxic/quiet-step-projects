@@ -69,6 +69,8 @@ h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.035em; }
 .search-row input { min-width:0; min-height:44px; padding:10px 11px; border:1px solid #444; border-radius:0; background:#111; color:#f3f3f3; font:13px "Manrope",sans-serif; }
 .social-list { display:grid; gap:8px; margin-top:12px; }
 .social-item { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid #343434; background:#141414; }
+.platform-event { align-items:flex-start; }
+.event-copy { display:block; margin-top:5px; color:#ddd; font-size:11px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
 .social-person { min-width:0; display:grid; gap:3px; }
 .social-person strong { overflow:hidden; color:#eee; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .social-person small { color:#aaa; font:10px "DM Mono",monospace; overflow-wrap:anywhere; }

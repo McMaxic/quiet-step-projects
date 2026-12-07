@@ -61,6 +61,7 @@
         PROGRESS.add("activity.completions");
         PROGRESS.set("activity.last", item.title);
         PROGRESS.list("activity.done", date + "|" + item.id);
+        PROGRESS.event("game_completed", "activity-tracker");
       }
       PROGRESS.set("activity.doneToday", doneCount(todayKey));
       PROGRESS.set("activity.streak", currentStreak());

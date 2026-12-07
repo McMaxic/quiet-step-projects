@@ -86,6 +86,7 @@
       document.getElementById("friendRequests").replaceChildren();
       document.getElementById("friendsList").replaceChildren();
       document.getElementById("blockedList").replaceChildren();
+      document.getElementById("platformEvents").replaceChildren();
       return;
     }
 
@@ -111,8 +112,9 @@
     fillProfile(data, session.user);
     const { data: isAdmin } = await client.rpc("is_project_admin");
     document.getElementById("adminPanelLink").hidden = isAdmin !== true;
+    if (window.PROGRESS && typeof PROGRESS.flushEvents === "function") await PROGRESS.flushEvents(client);
     showMessage("Ты вошёл. Профиль хранится в Supabase.", "success");
-    await loadSocial();
+    await Promise.all([loadSocial(), loadPlatformEvents()]);
   }
 
   function makeSocialButton(label, action, className = "") {
@@ -247,6 +249,33 @@
         makeSocialButton("Заблокировать", async () => { const { error: blockError } = await client.rpc("block_user", { p_target_user_id: user.id }); if (blockError) showMessage(readableError(blockError, "social"), "error"); else { showMessage("Пользователь заблокирован.", "success"); results.replaceChildren(); await loadSocial(); } })
       );
       item.appendChild(actions); results.appendChild(item);
+    });
+  }
+
+  async function loadPlatformEvents() {
+    if (!client || !currentUserId) return;
+    const list = document.getElementById("platformEvents");
+    const { data, error } = await client.rpc("my_platform_events", { p_limit: 50 });
+    list.replaceChildren();
+    if (error) {
+      const empty = document.createElement("p"); empty.className="empty-copy"; empty.textContent="События сейчас недоступны."; list.appendChild(empty); return;
+    }
+    if (!data?.length) {
+      const empty = document.createElement("p"); empty.className="empty-copy"; empty.textContent="Новых событий нет."; list.appendChild(empty); return;
+    }
+    data.forEach((event) => {
+      const item = document.createElement("article"); item.className="social-item platform-event";
+      const copy = document.createElement("div"); copy.className="social-person";
+      const title = document.createElement("strong"); title.textContent=event.title;
+      const body = document.createElement("span"); body.className="event-copy"; body.textContent=event.body;
+      const meta = document.createElement("small"); meta.textContent=`${event.event_type} · ${new Date(event.starts_at).toLocaleDateString("ru-RU")}`;
+      copy.append(title,body,meta); item.appendChild(copy);
+      if (!event.is_read) item.appendChild(makeSocialButton("Прочитано", async () => {
+        const { error: readError } = await client.rpc("mark_platform_event_read", { p_event_id: event.event_id });
+        if (readError) showMessage("Не удалось отметить событие прочитанным.", "error");
+        else await loadPlatformEvents();
+      }));
+      list.appendChild(item);
     });
   }
 
