@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
   <header class="topbar">
@@ -93,6 +93,34 @@
         <button class="primary-button" type="submit">Сохранить профиль</button>
       </form>
       <p class="privacy-note">Публичны только имя, никнейм и описание. Адрес почты доступен только тебе.</p>
+
+      <div class="social-tools">
+        <section class="social-section" aria-labelledby="friendSearchHeading">
+          <p class="eyebrow">СООБЩЕСТВО</p>
+          <h3 id="friendSearchHeading">Найти игрока</h3>
+          <form id="friendSearchForm" class="search-row" novalidate>
+            <label class="sr-only" for="friendSearch">Никнейм игрока</label>
+            <input id="friendSearch" name="query" type="search" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="Никнейм от 3 символов" autocomplete="off" />
+            <button class="secondary-button" type="submit">Найти</button>
+          </form>
+          <div id="friendSearchResults" class="social-list" aria-live="polite"></div>
+        </section>
+
+        <section class="social-section" aria-labelledby="requestsHeading">
+          <h3 id="requestsHeading">Заявки</h3>
+          <div id="friendRequests" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+        </section>
+
+        <section class="social-section" aria-labelledby="friendsHeading">
+          <h3 id="friendsHeading">Друзья</h3>
+          <div id="friendsList" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+        </section>
+
+        <details class="blocked-section">
+          <summary>Заблокированные пользователи</summary>
+          <div id="blockedList" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+        </details>
+      </div>
     </section>
 
     <p class="setup-note">Если регистрация пока не работает, администратору проекта нужно применить миграцию профилей в Supabase SQL Editor и добавить адрес этой страницы в разрешённые Auth Redirect URLs.</p>
@@ -102,7 +130,7 @@
 
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=2"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

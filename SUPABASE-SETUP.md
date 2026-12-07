@@ -4,11 +4,12 @@ The browser uses only the project's **publishable key** from `supabase-config.js
 
 ## 1. Create the profile table
 
-In Supabase Dashboard, open **SQL Editor → New query**. Copy and run:
+In Supabase Dashboard, open **SQL Editor → New query**. Run the migrations in order:
 
-`supabase/migrations/202612070001_profiles.sql`
+- `supabase/migrations/202612070001_profiles.sql`
+- `supabase/migrations/202612070002_friends.sql`
 
-The migration creates the public profile table, a profile-on-signup trigger, and row-level security. Profiles contain a public username, display name, short bio, and optional HTTPS avatar URL; email addresses remain in Supabase Auth and are not exposed through the profile table.
+The first migration creates the profile table, profile-on-signup trigger, and row-level security. The second creates friend requests, accepted friendships, and block lists with RLS and authenticated-only RPCs. Profile discovery is bounded to ten nickname-prefix results; email addresses are never returned by profile or friend RPCs.
 
 ## 2. Configure email authentication redirects
 
@@ -22,11 +23,11 @@ In **Authentication → Providers → Email**, make sure email/password sign-up 
 
 ## 3. Verify
 
-After deploying the account page, create a test account with an email address you control, confirm the email, sign out, sign in again, and save a profile edit. Confirm the profile row appears in `public.profiles`. Do not test with another person's email.
+After deploying the account page, create a test account with an email address you control, confirm the email, sign out, sign in again, save a profile edit, and test requests with a second account you control. Confirm profile rows appear in `public.profiles`. Do not test with another person's email.
 
 ## Security notes
 
 - The publishable key is public by design; row-level security is mandatory and is configured by the migration.
 - The account email and password are handled by Supabase Auth, not by the site's profile table.
 - No service-role key is needed in the browser or in GitHub Pages.
-- Friend requests, rooms, chat, achievements, leaderboards, and admin permissions are not enabled by this first account milestone. They require separate schema, policies, and server-side validation before they can be exposed.
+- Rooms, chat, achievements, leaderboards, and admin permissions are not enabled yet. They require separate schema, policies, and server-side validation before they can be exposed.

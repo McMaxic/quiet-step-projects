@@ -13,6 +13,7 @@
   const modeButtons = [...document.querySelectorAll(".mode-button[data-mode]")];
   let client = null;
   let profileLoadId = 0;
+  let currentUserId = null;
 
   function showMessage(message, kind = "info") {
     status.textContent = message || "";
@@ -36,6 +37,10 @@
     const code = error && error.code;
     if (code === "23505") return "Этот никнейм уже занят. Выбери другой.";
     if (code === "PGRST205" || code === "42P01") return "Таблица профилей ещё не создана. Администратору нужно применить миграцию Supabase.";
+    if (error && /pending request already exists/i.test(error.message || "")) return "Между вами уже есть ожидающая заявка.";
+    if (error && /already friends/i.test(error.message || "")) return "Вы уже друзья.";
+    if (error && /rate limit/i.test(error.message || "")) return "Слишком много заявок за короткое время. Попробуй позже.";
+    if (error && /friend request unavailable/i.test(error.message || "")) return "Действие недоступно для этого пользователя.";
     if (operation === "login") return "Не удалось войти. Проверь почту и пароль.";
     if (operation === "signup") return "Не удалось создать аккаунт. Проверь данные и попробуй ещё раз.";
     if (operation === "recovery") return "Не удалось отправить ссылку. Проверь адрес почты и настройки Supabase Auth.";
@@ -70,11 +75,17 @@
   async function showSession(session) {
     if (!session) {
       profileLoadId++;
+      currentUserId = null;
       authPanel.hidden = false;
       profilePanel.hidden = true;
+      document.getElementById("friendSearchResults").replaceChildren();
+      document.getElementById("friendRequests").replaceChildren();
+      document.getElementById("friendsList").replaceChildren();
+      document.getElementById("blockedList").replaceChildren();
       return;
     }
 
+    currentUserId = session.user.id;
     authPanel.hidden = true;
     profilePanel.hidden = false;
     fillProfile(null, session.user);
@@ -95,6 +106,142 @@
     }
     fillProfile(data, session.user);
     showMessage("Ты вошёл. Профиль хранится в Supabase.", "success");
+    await loadSocial();
+  }
+
+  function makeSocialButton(label, action, className = "") {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    if (className) button.className = className;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try { await action(); }
+      catch (error) { showMessage(readableError(error, "social"), "error"); }
+      finally { button.disabled = false; }
+    });
+    return button;
+  }
+
+  function makeSocialItem(name, handle) {
+    const item = document.createElement("div");
+    item.className = "social-item";
+    const person = document.createElement("div");
+    person.className = "social-person";
+    const title = document.createElement("strong");
+    title.textContent = name || handle || "Игрок";
+    const subtitle = document.createElement("small");
+    subtitle.textContent = handle ? "@" + handle : "";
+    person.append(title, subtitle);
+    item.appendChild(person);
+    return { item, person };
+  }
+
+  async function loadSocial() {
+    if (!client || !currentUserId) return;
+    const targets = [
+      ["friendRequests", "Заявок пока нет."],
+      ["friendsList", "Пока нет друзей."],
+      ["blockedList", "Список пуст."]
+    ];
+    targets.forEach(([id, message]) => {
+      const empty = document.createElement("p");
+      empty.className = "empty-copy";
+      empty.textContent = message;
+      document.getElementById(id).replaceChildren(empty);
+    });
+    try {
+      const [requests, friends, blocked] = await Promise.all([
+        client.rpc("list_friend_requests"),
+        client.rpc("list_friends"),
+        client.rpc("list_blocked_users")
+      ]);
+      const failure = requests.error || friends.error || blocked.error;
+      if (failure) {
+        showMessage("Не удалось загрузить друзей. Проверь, что миграция списка друзей применена.", "error");
+        return;
+      }
+      renderRequests(requests.data || []);
+      renderFriends(friends.data || []);
+      renderBlocked(blocked.data || []);
+    } catch (error) {
+      showMessage(readableError(error, "social"), "error");
+    }
+  }
+
+  function renderRequests(rows) {
+    const list = document.getElementById("friendRequests");
+    list.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement("p"); empty.className = "empty-copy"; empty.textContent = "Заявок пока нет."; list.appendChild(empty); return;
+    }
+    rows.forEach((request) => {
+      const { item } = makeSocialItem(request.display_name, request.username);
+      const actions = document.createElement("div"); actions.className = "social-actions";
+      if (request.direction === "incoming") {
+        actions.append(
+          makeSocialButton("Принять", async () => { const { error } = await client.rpc("respond_friend_request", { p_request_id: request.request_id, p_accept: true }); if (error) showMessage(readableError(error, "social"), "error"); else { showMessage("Теперь вы друзья.", "success"); await loadSocial(); } }),
+          makeSocialButton("Отклонить", async () => { const { error } = await client.rpc("respond_friend_request", { p_request_id: request.request_id, p_accept: false }); if (error) showMessage(readableError(error, "social"), "error"); else await loadSocial(); })
+        );
+      } else {
+        const pending = document.createElement("small"); pending.className = "empty-copy"; pending.textContent = "Ожидает ответа"; actions.appendChild(pending);
+      }
+      item.appendChild(actions); list.appendChild(item);
+    });
+  }
+
+  function renderFriends(rows) {
+    const list = document.getElementById("friendsList");
+    list.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement("p"); empty.className = "empty-copy"; empty.textContent = "Пока нет друзей."; list.appendChild(empty); return;
+    }
+    rows.forEach((friend) => {
+      const { item } = makeSocialItem(friend.display_name, friend.username);
+      const actions = document.createElement("div"); actions.className = "social-actions";
+      actions.append(
+        makeSocialButton("Убрать", async () => { const { error } = await client.rpc("remove_friend", { p_friend_user_id: friend.id }); if (error) showMessage(readableError(error, "social"), "error"); else { showMessage("Друг удалён из списка.", "success"); await loadSocial(); } }),
+        makeSocialButton("Заблокировать", async () => { const { error } = await client.rpc("block_user", { p_target_user_id: friend.id }); if (error) showMessage(readableError(error, "social"), "error"); else { showMessage("Пользователь заблокирован.", "success"); await loadSocial(); } })
+      );
+      item.appendChild(actions); list.appendChild(item);
+    });
+  }
+
+  function renderBlocked(rows) {
+    const list = document.getElementById("blockedList");
+    list.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement("p"); empty.className = "empty-copy"; empty.textContent = "Список пуст."; list.appendChild(empty); return;
+    }
+    rows.forEach((user) => {
+      const { item } = makeSocialItem(user.display_name, user.username);
+      const actions = document.createElement("div"); actions.className = "social-actions";
+      actions.appendChild(makeSocialButton("Разблокировать", async () => { const { error } = await client.rpc("unblock_user", { p_target_user_id: user.id }); if (error) showMessage(readableError(error, "social"), "error"); else { showMessage("Пользователь разблокирован.", "success"); await loadSocial(); } }));
+      item.appendChild(actions); list.appendChild(item);
+    });
+  }
+
+  async function searchFriends(query) {
+    const results = document.getElementById("friendSearchResults");
+    results.replaceChildren();
+    const term = query.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,24}$/.test(term)) {
+      const empty = document.createElement("p"); empty.className = "empty-copy"; empty.textContent = "Введи не менее 3 символов никнейма."; results.appendChild(empty); return;
+    }
+    const { data, error } = await client.rpc("search_profiles", { p_query: term });
+    if (error) { showMessage("Поиск игроков временно недоступен. Проверь миграцию друзей.", "error"); return; }
+    if (!data?.length) {
+      const empty = document.createElement("p"); empty.className = "empty-copy"; empty.textContent = "Игроки не найдены."; results.appendChild(empty); return;
+    }
+    data.forEach((user) => {
+      const { item } = makeSocialItem(user.display_name, user.username);
+      const actions = document.createElement("div"); actions.className = "social-actions";
+      actions.append(
+        makeSocialButton("Добавить", async () => { const { error: requestError } = await client.rpc("send_friend_request", { p_target_user_id: user.id }); if (requestError) showMessage(readableError(requestError, "social"), "error"); else { showMessage("Заявка отправлена.", "success"); await loadSocial(); } }),
+        makeSocialButton("Заблокировать", async () => { const { error: blockError } = await client.rpc("block_user", { p_target_user_id: user.id }); if (blockError) showMessage(readableError(blockError, "social"), "error"); else { showMessage("Пользователь заблокирован.", "success"); results.replaceChildren(); await loadSocial(); } })
+      );
+      item.appendChild(actions); results.appendChild(item);
+    });
   }
 
   function setup() {
@@ -154,16 +301,12 @@
     }
     const button = signupForm.querySelector('[type="submit"]');
     await setBusy(button, async () => {
-      const { data: existingProfile, error: lookupError } = await client
-        .from("profiles")
-        .select("id")
-        .eq("username", username)
-        .maybeSingle();
+      const { data: available, error: lookupError } = await client.rpc("is_username_available", { p_username: username });
       if (lookupError) {
         showMessage(readableError(lookupError, "profile"), "error");
         return;
       }
-      if (existingProfile) {
+      if (!available) {
         showMessage("Этот никнейм уже занят. Выбери другой.", "error");
         return;
       }
@@ -250,6 +393,12 @@
       if (error) showMessage("Не удалось завершить сеанс. Попробуй ещё раз.", "error");
       else showMessage("Ты вышел из аккаунта.", "success");
     });
+  });
+
+  document.getElementById("friendSearchForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector('[type="submit"]');
+    await setBusy(button, () => searchFriends(document.getElementById("friendSearch").value));
   });
 
   setup();
