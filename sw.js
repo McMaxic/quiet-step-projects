@@ -1,5 +1,6 @@
-/* Тихий ход — network-first + offline fallback. No external assets. */
-const CACHE = "tihiy-khod-v2";
+/* Тихий ход — network-first cache with safe, same-project cleanup. */
+const CACHE_PREFIX = "tihiy-khod-";
+const CACHE = "tihiy-khod-v3";
 const CORE = [
   "./", "index.html", "style.css", "fx.js", "progress.js", "favicon.svg", "manifest.json",
   "arcade-100/", "arcade-100/index.html", "arcade-100/style.css", "arcade-100/script.js",
@@ -10,18 +11,45 @@ const CORE = [
   "meowl-flight/", "meowl-flight/index.html", "meowl-flight/style.css", "meowl-flight/script.js"
 ];
 
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).catch(() => {}))); self.skipWaiting(); });
-self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)));
+  self.skipWaiting();
 });
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  // network-first: always try fresh (so layout/cache fixes reach phones), fall back to cache offline
-  e.respondWith(
-    fetch(e.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
-      return res;
-    }).catch(() => caches.match(e.request).then((cached) => cached || caches.match("index.html")))
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys
+        .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE)
+        .map((name) => caches.delete(name))))
+      .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response.ok) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {}));
+      }
+      return response;
+    } catch (error) {
+      // Query strings (e.g. ?v=7) are build cache-busters; ignore them only for fallback lookup.
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+
+      // Only a navigation may fall back to the app shell. Never return HTML for a missing JS/CSS/image.
+      if (request.mode === "navigate") {
+        const fallback = await cache.match(new URL("index.html", self.registration.scope).href);
+        if (fallback) return fallback;
+      }
+      throw error;
+    }
+  })());
 });
