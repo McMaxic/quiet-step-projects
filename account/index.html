@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -116,10 +116,31 @@
           <div id="friendsList" class="social-list"><p class="empty-copy">Загрузка…</p></div>
         </section>
 
+        <section class="social-section" aria-labelledby="directMessagesHeading">
+          <h3 id="directMessagesHeading">Личные сообщения</h3>
+          <label class="sr-only" for="dmFriend">Выбери друга для переписки</label>
+          <select id="dmFriend" class="dm-friend-select" disabled><option value="">Сначала добавь друга</option></select>
+          <div id="directMessages" class="direct-messages" aria-live="polite"><p class="empty-copy">Выбери друга, чтобы открыть чат.</p></div>
+          <form id="dmForm" class="dm-form" hidden>
+            <label class="sr-only" for="dmInput">Личное сообщение</label>
+            <input id="dmInput" maxlength="2000" required placeholder="Напиши сообщение…" autocomplete="off" />
+            <button type="submit">Отправить</button>
+          </form>
+        </section>
+
+        <section class="social-section" aria-labelledby="notificationsHeading">
+          <h3 id="notificationsHeading">Уведомления</h3>
+          <div id="userNotifications" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+        </section>
+
         <details class="blocked-section">
           <summary>Заблокированные пользователи</summary>
           <div id="blockedList" class="social-list"><p class="empty-copy">Загрузка…</p></div>
         </details>
+        <section class="social-section" aria-labelledby="notificationsHeading">
+          <h3 id="notificationsHeading">Уведомления</h3>
+          <div id="userNotifications" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+        </section>
         <section class="social-section" aria-labelledby="platformEventsHeading">
           <h3 id="platformEventsHeading">События платформы</h3>
           <div id="platformEvents" class="social-list"><p class="empty-copy">Загрузка…</p></div>
@@ -135,7 +156,7 @@
   <script src="../progress.js?v=2"></script>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=8"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

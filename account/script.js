@@ -14,6 +14,11 @@
   let client = null;
   let profileLoadId = 0;
   let currentUserId = null;
+  let currentDisplayName = "";
+  let friendsCache = [];
+  let activeDmFriend = null;
+  let dmChannel = null;
+  let notificationChannel = null;
 
   function showMessage(message, kind = "info") {
     status.textContent = message || "";
@@ -70,7 +75,8 @@
 
   function fillProfile(profile, user) {
     const metadata = (user && user.user_metadata) || {};
-    document.getElementById("profileDisplayName").value = profile?.display_name || metadata.display_name || "";
+    currentDisplayName = profile?.display_name || metadata.display_name || "";
+    document.getElementById("profileDisplayName").value = currentDisplayName;
     document.getElementById("profileUsername").value = profile?.username || metadata.username || "";
     document.getElementById("profileBio").value = profile?.bio || "";
     document.getElementById("accountEmail").textContent = user?.email ? `Вошёл как ${user.email}` : "";
@@ -80,6 +86,11 @@
     if (!session) {
       profileLoadId++;
       currentUserId = null;
+      activeDmFriend = null;
+      friendsCache = [];
+      if (dmChannel && client) void client.removeChannel(dmChannel);
+      if (notificationChannel && client) void client.removeChannel(notificationChannel);
+      dmChannel = null; notificationChannel = null;
       authPanel.hidden = false;
       profilePanel.hidden = true;
       document.getElementById("friendSearchResults").replaceChildren();
@@ -87,9 +98,16 @@
       document.getElementById("friendsList").replaceChildren();
       document.getElementById("blockedList").replaceChildren();
       document.getElementById("platformEvents").replaceChildren();
+      document.getElementById("userNotifications").replaceChildren();
+      document.getElementById("directMessages").replaceChildren();
+      document.getElementById("dmForm").hidden = true;
       return;
     }
 
+    if (currentUserId && currentUserId !== session.user.id) {
+      if (dmChannel && client) void client.removeChannel(dmChannel);
+      dmChannel = null; activeDmFriend = null;
+    }
     currentUserId = session.user.id;
     authPanel.hidden = true;
     profilePanel.hidden = false;
@@ -114,7 +132,11 @@
     document.getElementById("adminPanelLink").hidden = isAdmin !== true;
     if (window.PROGRESS && typeof PROGRESS.flushEvents === "function") await PROGRESS.flushEvents(client);
     showMessage("Ты вошёл. Профиль хранится в Supabase.", "success");
-    await Promise.all([loadSocial(), loadPlatformEvents()]);
+    if (notificationChannel && client) void client.removeChannel(notificationChannel);
+    notificationChannel=client.channel("notifications:"+currentUserId)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"user_notifications",filter:`recipient_id=eq.${currentUserId}`},()=>{void loadNotifications();})
+      .subscribe((state)=>{if(state==="SUBSCRIBED")void loadNotifications();});
+    await Promise.all([loadSocial(), loadPlatformEvents(), loadNotifications()]);
   }
 
   function makeSocialButton(label, action, className = "") {
@@ -169,8 +191,9 @@
         showMessage("Не удалось загрузить друзей. Проверь, что миграция списка друзей применена.", "error");
         return;
       }
+      friendsCache=friends.data||[];
       renderRequests(requests.data || []);
-      renderFriends(friends.data || []);
+      renderFriends(friendsCache);
       renderBlocked(blocked.data || []);
     } catch (error) {
       showMessage(readableError(error, "social"), "error");
@@ -200,6 +223,17 @@
 
   function renderFriends(rows) {
     const list = document.getElementById("friendsList");
+    if (activeDmFriend && !rows.some((friend) => friend.id === activeDmFriend.id)) {
+      if (dmChannel && client) void client.removeChannel(dmChannel);
+      dmChannel = null; activeDmFriend = null; document.getElementById("dmForm").hidden = true;
+      document.getElementById("directMessages").replaceChildren();
+    }
+    const select = document.getElementById("dmFriend");
+    const previous = select.value;
+    select.replaceChildren();
+    rows.forEach((friend) => { const option=document.createElement("option");option.value=friend.id;option.textContent="@"+friend.username+" · "+friend.display_name;select.appendChild(option); });
+    select.disabled = rows.length === 0;
+    if (rows.some((friend) => friend.id === previous)) select.value = previous;
     list.replaceChildren();
     if (!rows.length) {
       const empty = document.createElement("p"); empty.className = "empty-copy"; empty.textContent = "Пока нет друзей."; list.appendChild(empty); return;
@@ -208,6 +242,7 @@
       const { item } = makeSocialItem(friend.display_name, friend.username);
       const actions = document.createElement("div"); actions.className = "social-actions";
       actions.append(
+        makeSocialButton("Сообщение", async () => { select.value=friend.id; await openDirectMessages(friend); }),
         makeSocialButton("Убрать", async () => { const { error } = await client.rpc("remove_friend", { p_friend_user_id: friend.id }); if (error) showMessage(readableError(error, "social"), "error"); else { showMessage("Друг удалён из списка.", "success"); await loadSocial(); } }),
         makeSocialButton("Заблокировать", async () => { const { error } = await client.rpc("block_user", { p_target_user_id: friend.id }); if (error) showMessage(readableError(error, "social"), "error"); else { showMessage("Пользователь заблокирован.", "success"); await loadSocial(); } })
       );
@@ -226,6 +261,63 @@
       const actions = document.createElement("div"); actions.className = "social-actions";
       actions.appendChild(makeSocialButton("Разблокировать", async () => { const { error } = await client.rpc("unblock_user", { p_target_user_id: user.id }); if (error) showMessage(readableError(error, "social"), "error"); else { showMessage("Пользователь разблокирован.", "success"); await loadSocial(); } }));
       item.appendChild(actions); list.appendChild(item);
+    });
+  }
+
+  async function openDirectMessages(friend) {
+    if (!friend || !currentUserId) return;
+    activeDmFriend = friend;
+    document.getElementById("dmForm").hidden = false;
+    await loadDirectMessages();
+    if (dmChannel) await client.removeChannel(dmChannel);
+    dmChannel = client.channel("direct:" + currentUserId + ":" + friend.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages", filter: `sender_id=eq.${currentUserId}` }, () => { void loadDirectMessages(); })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages", filter: `recipient_id=eq.${currentUserId}` }, () => { void loadDirectMessages(); })
+      .subscribe((state) => { if (state === "SUBSCRIBED") void loadDirectMessages(); });
+  }
+
+  async function loadDirectMessages() {
+    const list = document.getElementById("directMessages");
+    if (!activeDmFriend || !currentUserId) {
+      list.replaceChildren();
+      const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Выбери друга, чтобы открыть чат.";list.appendChild(empty);return;
+    }
+    const [sent, received] = await Promise.all([
+      client.from("direct_messages").select("id,sender_id,body,created_at").eq("sender_id",currentUserId).eq("recipient_id",activeDmFriend.id).order("created_at",{ascending:true}).limit(100),
+      client.from("direct_messages").select("id,sender_id,body,created_at").eq("sender_id",activeDmFriend.id).eq("recipient_id",currentUserId).order("created_at",{ascending:true}).limit(100)
+    ]);
+    list.replaceChildren();
+    const error=sent.error||received.error;
+    if(error){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Не удалось загрузить переписку.";list.appendChild(empty);return;}
+    const messages=[...(sent.data||[]),...(received.data||[])].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    if(!messages.length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Начни разговор — отправь первое сообщение.";list.appendChild(empty);return;}
+    messages.forEach((message)=>{
+      const item=document.createElement("article");item.className="dm-message"+(message.sender_id===currentUserId?" own":"");
+      const who=document.createElement("strong");who.textContent=message.sender_id===currentUserId?"Ты":activeDmFriend.display_name;
+      const body=document.createElement("p");body.textContent=message.body;
+      const time=document.createElement("time");time.dateTime=message.created_at;time.textContent=new Date(message.created_at).toLocaleString("ru-RU");
+      item.append(who,body,time);list.appendChild(item);
+    });
+    list.scrollTop=list.scrollHeight;
+  }
+
+  async function loadNotifications() {
+    if(!client||!currentUserId)return;
+    const list=document.getElementById("userNotifications");
+    const {data,error}=await client.rpc("list_notifications",{p_limit:50});
+    list.replaceChildren();
+    if(error){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Уведомления временно недоступны.";list.appendChild(empty);return;}
+    if(!data?.length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Новых уведомлений нет.";list.appendChild(empty);return;}
+    const labels={friend_request:"Заявка в друзья",friend_accepted:"Дружба подтверждена",direct_message:"Личное сообщение"};
+    data.forEach((notice)=>{
+      const item=document.createElement("article");item.className="social-item platform-event";
+      const copy=document.createElement("div");copy.className="social-person";
+      const title=document.createElement("strong");title.textContent=labels[notice.kind]||"Уведомление";
+      const body=document.createElement("span");body.className="event-copy";body.textContent=notice.actor_name?`${notice.actor_name}: ${notice.body}`:notice.body;
+      const time=document.createElement("small");time.textContent=new Date(notice.created_at).toLocaleString("ru-RU");
+      copy.append(title,body,time);item.appendChild(copy);
+      if(!notice.read_at)item.appendChild(makeSocialButton("Прочитано",async()=>{const {error:readError}=await client.rpc("mark_notification_read",{p_notification_id:notice.notification_id});if(readError)showMessage("Не удалось отметить уведомление прочитанным.","error");else await loadNotifications();}));
+      list.appendChild(item);
     });
   }
 
@@ -434,6 +526,23 @@
     event.preventDefault();
     const button = event.currentTarget.querySelector('[type="submit"]');
     await setBusy(button, () => searchFriends(document.getElementById("friendSearch").value));
+  });
+  document.getElementById("dmFriend").addEventListener("change", () => {
+    const friend = friendsCache.find((item) => item.id === document.getElementById("dmFriend").value);
+    if (friend) void openDirectMessages(friend);
+  });
+  document.getElementById("dmForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!activeDmFriend) return;
+    const input = document.getElementById("dmInput");
+    const body = input.value.trim();
+    if (!body) return;
+    const button = event.currentTarget.querySelector('[type="submit"]');
+    await setBusy(button, async () => {
+      const { error } = await client.rpc("send_direct_message", { p_recipient_id: activeDmFriend.id, p_body: body });
+      if (error) showMessage(readableError(error, "social"), "error");
+      else { input.value = ""; await loadDirectMessages(); }
+    });
   });
 
   setup();
