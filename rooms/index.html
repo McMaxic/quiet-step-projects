@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <title>Комнаты — Тихий ход</title>
 </head>
 <body>
@@ -35,6 +35,7 @@
           <button type="submit">Войти в комнату</button>
         </form>
       </div>
+      <section class="invites-section"><h2>Приглашения от друзей</h2><div id="roomInvitations" class="room-list"><p class="empty">Загружаю приглашения…</p></div></section>
       <section class="open-rooms"><h2>Открытые комнаты</h2><div id="openRooms" class="room-list"><p class="empty">Загружаю список…</p></div></section>
     </section>
 
@@ -43,6 +44,11 @@
         <div class="room-heading"><div><p class="eyebrow">КОД КОМНАТЫ</p><h2 id="currentCode">------</h2></div><button id="copyCode" class="secondary" type="button">Скопировать код</button></div>
         <div id="roomStatus" class="room-status"></div>
         <div id="players" class="players-list"></div>
+        <form id="inviteFriendForm" class="invite-form" hidden>
+          <label for="inviteFriendSelect">Пригласить друга</label>
+          <select id="inviteFriendSelect"></select>
+          <button type="submit">Отправить приглашение</button>
+        </form>
         <section class="mini-game" aria-labelledby="gameTitle"><p class="eyebrow">СЕРВЕР ПРОВЕРЯЕТ КАЖДЫЙ ХОД</p><h3 id="gameTitle">Крестики-нолики</h3><div id="board" class="board" role="grid" aria-label="Игровое поле"></div><p id="turnLabel" class="turn-label"></p></section>
         <button id="leaveRoom" class="secondary leave-button" type="button">Покинуть комнату</button>
       </section>
@@ -53,7 +59,7 @@
   <script src="../progress.js?v=2"></script>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=2"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

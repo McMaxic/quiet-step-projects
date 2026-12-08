@@ -12,8 +12,9 @@ In Supabase Dashboard, open **SQL Editor → New query**. Run the migrations in 
 - `supabase/migrations/202612070004_player_data_events.sql`
 - `supabase/migrations/202612070005_rooms_chat.sql`
 - `supabase/migrations/202612070006_direct_messages.sql`
+- `supabase/migrations/202612070007_presence_invites.sql`
 
-The first migration creates the profile table, profile-on-signup trigger, and row-level security. The second creates friend requests, accepted friendships, and block lists with RLS and authenticated-only RPCs. Profile discovery is bounded to ten nickname-prefix results; email addresses are never returned by profile or friend RPCs. The third adds a private admin-role table and server-checked admin RPCs. The fourth adds player event telemetry and global or player-targeted announcements. The fifth adds rooms, room chat and a server-validated two-player tic-tac-toe game; its tables are published to Supabase Realtime. The sixth adds friend-only private messages and in-app social notifications.
+The first migration creates the profile table, profile-on-signup trigger, and row-level security. The second creates friend requests, accepted friendships, and block lists with RLS and authenticated-only RPCs. Profile discovery is bounded to ten nickname-prefix results; email addresses are never returned by profile or friend RPCs. The third adds a private admin-role table and server-checked admin RPCs. The fourth adds player event telemetry and global or player-targeted announcements. The fifth adds rooms, room chat and a server-validated two-player tic-tac-toe game; its tables are published to Supabase Realtime. The sixth adds friend-only private messages and in-app social notifications. The seventh adds friend presence heartbeats and room invitations.
 
 ## First administrator
 

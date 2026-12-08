@@ -73,9 +73,12 @@ h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.035em; }
 .social-item { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid #30332b; background:#171915; }
 .platform-event { align-items:flex-start; }
 .event-copy { display:block; margin-top:5px; color:#ddd; font-size:11px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.notification-link { display:inline-flex; align-items:center; min-height:34px; padding:6px 9px; border:1px solid #555a48; color:var(--text); font-size:10px; white-space:nowrap; }
+.notification-link:hover { border-color:var(--accent); color:#fff; }
 .social-person { min-width:0; display:grid; gap:3px; }
 .social-person strong { overflow:hidden; color:#eee; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .social-person small { color:#aaa; font:10px "DM Mono",monospace; overflow-wrap:anywhere; }
+.social-person .friend-presence { color:#929488; font-size:9px; }
 .social-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
 .social-actions button { min-height:36px; padding:7px 9px; border:1px solid #555; background:transparent; color:#ddd; font-size:10px; cursor:pointer; }
 .social-actions button:hover { border-color:#aaa; color:#fff; }

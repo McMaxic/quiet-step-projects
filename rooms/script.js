@@ -9,6 +9,8 @@
   let activeRoom = null;
   let channel = null;
   let heartbeat = 0;
+  let globalPresenceHeartbeat = 0;
+  let inviteNotificationChannel = null;
   let loggedCompletion = false;
   let refreshPending = false;
 
@@ -41,10 +43,56 @@
     });
   }
 
+  async function loadRoomInvites() {
+    const list=document.getElementById("roomInvitations");
+    const {data,error}=await client.rpc("list_room_invitations");
+    list.replaceChildren();
+    if(error){const empty=document.createElement("p");empty.className="empty";empty.textContent="Приглашения временно недоступны.";list.append(empty);return;}
+    if(!data?.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="Новых приглашений нет.";list.append(empty);return;}
+    data.forEach((invite)=>{
+      const item=document.createElement("div");item.className="room-item";
+      const copy=document.createElement("div");const title=document.createElement("strong");title.textContent=invite.room_code;
+      const host=document.createElement("small");host.textContent=`${invite.inviter_name} (@${invite.inviter_username}) пригласил в крестики-нолики`;
+      copy.append(title,host);
+      const actions=document.createElement("div");actions.className="invite-actions";
+      const accept=document.createElement("button");accept.type="button";accept.textContent="Принять";accept.addEventListener("click",()=>void acceptInvitation(invite.invitation_id));
+      const decline=document.createElement("button");decline.type="button";decline.className="secondary";decline.textContent="Отклонить";decline.addEventListener("click",async()=>{const {error:err}=await client.rpc("decline_room_invitation",{p_invitation_id:invite.invitation_id});if(err)status(rpcError(err),true);else await loadRoomInvites();});
+      actions.append(accept,decline);item.append(copy,actions);list.append(item);
+    });
+  }
+
+  async function acceptInvitation(invitationId) {
+    const {data,error}=await client.rpc("accept_room_invitation",{p_invitation_id:invitationId});
+    if(error){status(rpcError(error),true);await loadRoomInvites();return;}
+    const room=Array.isArray(data)?data[0]:data;
+    await enterRoom(room.room_id);
+    history.replaceState(null,"",location.pathname);
+  }
+
+  async function loadInviteFriends() {
+    const select=document.getElementById("inviteFriendSelect");
+    const {data,error}=await client.rpc("list_friends");
+    select.replaceChildren();
+    if(error||!data?.length){const option=document.createElement("option");option.value="";option.textContent="Нет доступных друзей";select.append(option);return;}
+    data.forEach((friend)=>{const option=document.createElement("option");option.value=friend.id;option.textContent="@"+friend.username+" · "+friend.display_name;select.append(option);});
+  }
+
+  async function sendRoomInvite(event) {
+    event.preventDefault();
+    if(!activeRoom)return;
+    const friendId=document.getElementById("inviteFriendSelect").value;
+    if(!friendId){status("Выбери друга для приглашения.",true);return;}
+    const button=event.currentTarget.querySelector("button");button.disabled=true;
+    try{
+      const {error}=await client.rpc("invite_friend_to_room",{p_room_id:activeRoom,p_friend_id:friendId});
+      if(error)status(rpcError(error),true);else status("Приглашение отправлено.");
+    }finally{button.disabled=false;}
+  }
+
   async function enterRoom(roomId) {
     activeRoom=roomId;loggedCompletion=false;lobby.hidden=true;roomView.hidden=false;
     status("Подключаюсь к комнате…");
-    await refreshRoom();await loadMessages();
+    await refreshRoom();await loadMessages();await loadInviteFriends();
     if (channel) await client.removeChannel(channel);
     channel=client.channel("room:"+roomId);
     ["room_members","room_game_state","game_rooms","room_messages"].forEach((table) => {
@@ -71,6 +119,8 @@
     document.getElementById("currentCode").textContent=room.room_code;
     const me=room.members.find((member)=>member.id===user.id);
     document.getElementById("roomStatus").textContent=room.status==="waiting"?"Ждём второго игрока…":room.status==="finished"?(room.winner_id?room.winner_id===user.id?"Ты выиграл.":"Победил соперник.":"Ничья."):"Игра началась. Сервер проверяет очередь ходов.";
+    const inviteForm=document.getElementById("inviteFriendForm");
+    inviteForm.hidden=!(room.status==="waiting"&&room.host_id===user.id&&room.members.length<2);
     const playerList=document.getElementById("players");playerList.replaceChildren();
     room.members.forEach((member)=>{
       const row=document.createElement("div");row.className="player-item";
@@ -129,10 +179,20 @@
     client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
     const {data,error}=await client.auth.getSession();
     if(error||!data.session){document.getElementById("signInHint").hidden=false;status("Войди, чтобы создавать и открывать комнаты.");return;}
-    user=data.session.user;lobby.hidden=false;status("Подключён как игрок.");await loadOpenRooms();
+    user=data.session.user;lobby.hidden=false;status("Подключён как игрок.");
+    await client.rpc("heartbeat_presence");
+    globalPresenceHeartbeat=window.setInterval(()=>{void client.rpc("heartbeat_presence");},30000);
+    if(inviteNotificationChannel)await client.removeChannel(inviteNotificationChannel);
+    inviteNotificationChannel=client.channel("room-notices:"+user.id)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"user_notifications",filter:`recipient_id=eq.${user.id}`},()=>{void loadRoomInvites();})
+      .subscribe((state)=>{if(state==="SUBSCRIBED")void loadRoomInvites();});
+    await Promise.all([loadOpenRooms(),loadRoomInvites()]);
+    const invitationId=new URLSearchParams(location.search).get("invite");
+    if(invitationId)await acceptInvitation(invitationId);
   }
 
   document.getElementById("createRoomForm").addEventListener("submit",(event)=>void createRoom(event));
+  document.getElementById("inviteFriendForm").addEventListener("submit",(event)=>void sendRoomInvite(event));
   document.getElementById("joinRoomForm").addEventListener("submit",(event)=>{event.preventDefault();void joinRoom(document.getElementById("roomCode").value);});
   document.getElementById("messageForm").addEventListener("submit",async(event)=>{
     event.preventDefault();const input=document.getElementById("messageInput");const body=input.value.trim();if(!body||!activeRoom)return;
@@ -147,7 +207,7 @@
     status(error?rpcError(error):"Ты покинул комнату.",!!error);await loadOpenRooms();
   });
   document.getElementById("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("currentCode").textContent);status("Код комнаты скопирован.");}catch(_){status("Не удалось скопировать код. Выдели его вручную.",true);}});
-  window.addEventListener("beforeunload",()=>{window.clearInterval(heartbeat);if(channel&&client)void client.removeChannel(channel);});
+  window.addEventListener("beforeunload",()=>{window.clearInterval(heartbeat);window.clearInterval(globalPresenceHeartbeat);if(channel&&client)void client.removeChannel(channel);if(inviteNotificationChannel&&client)void client.removeChannel(inviteNotificationChannel);});
   let stateStarted=false;
   void init();
 })();

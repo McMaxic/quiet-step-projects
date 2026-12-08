@@ -19,6 +19,8 @@
   let activeDmFriend = null;
   let dmChannel = null;
   let notificationChannel = null;
+  let friendPresence = new Map();
+  let presenceTimer = 0;
 
   function showMessage(message, kind = "info") {
     status.textContent = message || "";
@@ -88,6 +90,8 @@
       currentUserId = null;
       activeDmFriend = null;
       friendsCache = [];
+      friendPresence = new Map();
+      window.clearInterval(presenceTimer); presenceTimer = 0;
       if (dmChannel && client) void client.removeChannel(dmChannel);
       if (notificationChannel && client) void client.removeChannel(notificationChannel);
       dmChannel = null; notificationChannel = null;
@@ -137,6 +141,9 @@
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"user_notifications",filter:`recipient_id=eq.${currentUserId}`},()=>{void loadNotifications();})
       .subscribe((state)=>{if(state==="SUBSCRIBED")void loadNotifications();});
     await Promise.all([loadSocial(), loadPlatformEvents(), loadNotifications()]);
+    void heartbeatPresence();
+    window.clearInterval(presenceTimer);
+    presenceTimer=window.setInterval(()=>{void heartbeatPresence();},30000);
   }
 
   function makeSocialButton(label, action, className = "") {
@@ -181,17 +188,19 @@
       document.getElementById(id).replaceChildren(empty);
     });
     try {
-      const [requests, friends, blocked] = await Promise.all([
+      const [requests, friends, blocked, presence] = await Promise.all([
         client.rpc("list_friend_requests"),
         client.rpc("list_friends"),
-        client.rpc("list_blocked_users")
+        client.rpc("list_blocked_users"),
+        client.rpc("list_friend_presence")
       ]);
-      const failure = requests.error || friends.error || blocked.error;
+      const failure = requests.error || friends.error || blocked.error || presence.error;
       if (failure) {
         showMessage("Не удалось загрузить друзей. Проверь, что миграция списка друзей применена.", "error");
         return;
       }
       friendsCache=friends.data||[];
+      friendPresence=new Map((presence.data||[]).map((item)=>[item.user_id,!!item.is_online]));
       renderRequests(requests.data || []);
       renderFriends(friendsCache);
       renderBlocked(blocked.data || []);
@@ -221,6 +230,15 @@
     });
   }
 
+  async function heartbeatPresence() {
+    if(!client||!currentUserId)return;
+    await client.rpc("heartbeat_presence");
+    const {data,error}=await client.rpc("list_friend_presence");
+    if(error)return;
+    friendPresence=new Map((data||[]).map((item)=>[item.user_id,!!item.is_online]));
+    renderFriends(friendsCache);
+  }
+
   function renderFriends(rows) {
     const list = document.getElementById("friendsList");
     if (activeDmFriend && !rows.some((friend) => friend.id === activeDmFriend.id)) {
@@ -240,6 +258,8 @@
     }
     rows.forEach((friend) => {
       const { item } = makeSocialItem(friend.display_name, friend.username);
+      const state=document.createElement("small");state.className="friend-presence";state.textContent=friendPresence.get(friend.id)?"В сети":"Не в сети";
+      item.querySelector(".social-person").appendChild(state);
       const actions = document.createElement("div"); actions.className = "social-actions";
       actions.append(
         makeSocialButton("Сообщение", async () => { select.value=friend.id; await openDirectMessages(friend); }),
@@ -308,7 +328,7 @@
     list.replaceChildren();
     if(error){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Уведомления временно недоступны.";list.appendChild(empty);return;}
     if(!data?.length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Новых уведомлений нет.";list.appendChild(empty);return;}
-    const labels={friend_request:"Заявка в друзья",friend_accepted:"Дружба подтверждена",direct_message:"Личное сообщение"};
+    const labels={friend_request:"Заявка в друзья",friend_accepted:"Дружба подтверждена",direct_message:"Личное сообщение",room_invite:"Приглашение в комнату"};
     data.forEach((notice)=>{
       const item=document.createElement("article");item.className="social-item platform-event";
       const copy=document.createElement("div");copy.className="social-person";
@@ -316,6 +336,7 @@
       const body=document.createElement("span");body.className="event-copy";body.textContent=notice.actor_name?`${notice.actor_name}: ${notice.body}`:notice.body;
       const time=document.createElement("small");time.textContent=new Date(notice.created_at).toLocaleString("ru-RU");
       copy.append(title,body,time);item.appendChild(copy);
+      if(notice.kind==="room_invite"&&notice.entity_id){const link=document.createElement("a");link.className="notification-link";link.href="../rooms/?invite="+encodeURIComponent(notice.entity_id);link.textContent="Открыть комнату";item.appendChild(link);}
       if(!notice.read_at)item.appendChild(makeSocialButton("Прочитано",async()=>{const {error:readError}=await client.rpc("mark_notification_read",{p_notification_id:notice.notification_id});if(readError)showMessage("Не удалось отметить уведомление прочитанным.","error");else await loadNotifications();}));
       list.appendChild(item);
     });
