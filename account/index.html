@@ -141,6 +141,15 @@
           <h3 id="platformEventsHeading">События платформы</h3>
           <div id="platformEvents" class="social-list"><p class="empty-copy">Загрузка…</p></div>
         </section>
+        <section class="social-section" aria-labelledby="gameProgressHeading">
+          <h3 id="gameProgressHeading">Результаты и достижения</h3>
+          <div id="verifiedGameStats" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+          <div id="myAchievements" class="social-list"></div>
+        </section>
+        <section class="social-section" aria-labelledby="leaderboardHeading">
+          <h3 id="leaderboardHeading">Таблица лидеров · Крестики-нолики</h3>
+          <div id="tttLeaderboard" class="social-list"><p class="empty-copy">Загрузка…</p></div>
+        </section>
       </div>
     </section>
 
@@ -152,7 +161,7 @@
   <script src="../progress.js?v=2"></script>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

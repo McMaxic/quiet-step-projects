@@ -140,7 +140,7 @@
     notificationChannel=client.channel("notifications:"+currentUserId)
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"user_notifications",filter:`recipient_id=eq.${currentUserId}`},()=>{void loadNotifications();})
       .subscribe((state)=>{if(state==="SUBSCRIBED")void loadNotifications();});
-    await Promise.all([loadSocial(), loadPlatformEvents(), loadNotifications()]);
+    await Promise.all([loadSocial(), loadPlatformEvents(), loadNotifications(), loadCompetitiveData()]);
     void heartbeatPresence();
     window.clearInterval(presenceTimer);
     presenceTimer=window.setInterval(()=>{void heartbeatPresence();},30000);
@@ -328,7 +328,7 @@
     list.replaceChildren();
     if(error){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Уведомления временно недоступны.";list.appendChild(empty);return;}
     if(!data?.length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Новых уведомлений нет.";list.appendChild(empty);return;}
-    const labels={friend_request:"Заявка в друзья",friend_accepted:"Дружба подтверждена",direct_message:"Личное сообщение",room_invite:"Приглашение в комнату"};
+    const labels={friend_request:"Заявка в друзья",friend_accepted:"Дружба подтверждена",direct_message:"Личное сообщение",room_invite:"Приглашение в комнату",achievement:"Достижение получено"};
     data.forEach((notice)=>{
       const item=document.createElement("article");item.className="social-item platform-event";
       const copy=document.createElement("div");copy.className="social-person";
@@ -389,6 +389,47 @@
         else await loadPlatformEvents();
       }));
       list.appendChild(item);
+    });
+  }
+
+  async function loadCompetitiveData() {
+    if(!client||!currentUserId)return;
+    const statsNode=document.getElementById("verifiedGameStats");
+    const achievementsNode=document.getElementById("myAchievements");
+    const leaderboardNode=document.getElementById("tttLeaderboard");
+    const [stats,achievements,leaderboard]=await Promise.all([
+      client.rpc("my_verified_game_stats"),
+      client.rpc("my_achievements"),
+      client.rpc("ttt_leaderboard",{p_limit:20})
+    ]);
+    [statsNode,achievementsNode,leaderboardNode].forEach((node)=>node.replaceChildren());
+    if(stats.error||achievements.error||leaderboard.error){
+      const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Статистика и таблица лидеров пока недоступны.";statsNode.appendChild(empty);return;
+    }
+    const rows=stats.data||[];
+    if(!rows.length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Серверно проверенные результаты появятся после первой сетевой партии.";statsNode.appendChild(empty);}
+    rows.forEach((row)=>{
+      const item=document.createElement("div");item.className="social-item";
+      const copy=document.createElement("div");copy.className="social-person";
+      const title=document.createElement("strong");title.textContent="Крестики-нолики";
+      const detail=document.createElement("small");detail.textContent=`Матчи: ${row.matches} · Победы: ${row.wins} · Ничьи: ${row.draws} · Очки: ${row.points}`;
+      copy.append(title,detail);item.appendChild(copy);statsNode.appendChild(item);
+    });
+    if(!(achievements.data||[]).length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Пока нет достижений.";achievementsNode.appendChild(empty);}
+    (achievements.data||[]).forEach((achievement)=>{
+      const item=document.createElement("div");item.className="social-item";
+      const copy=document.createElement("div");copy.className="social-person";
+      const title=document.createElement("strong");title.textContent=achievement.title;
+      const detail=document.createElement("small");detail.textContent=achievement.description;
+      copy.append(title,detail);item.appendChild(copy);achievementsNode.appendChild(item);
+    });
+    if(!(leaderboard.data||[]).length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="Пока нет завершённых матчей.";leaderboardNode.appendChild(empty);}
+    (leaderboard.data||[]).forEach((player,index)=>{
+      const item=document.createElement("div");item.className="social-item";
+      const copy=document.createElement("div");copy.className="social-person";
+      const title=document.createElement("strong");title.textContent=`${index+1}. ${player.display_name} (@${player.username})${player.user_id===currentUserId?" · ты":""}`;
+      const detail=document.createElement("small");detail.textContent=`${player.points} очков · ${player.wins} побед · ${player.matches} матчей`;
+      copy.append(title,detail);item.appendChild(copy);leaderboardNode.appendChild(item);
     });
   }
 
