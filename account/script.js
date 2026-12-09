@@ -156,9 +156,11 @@
   function buildProgressSummary(){
     const all=window.PROGRESS?PROGRESS.all():{};const summary={};
     Object.keys(progressFieldMap).forEach((field)=>{summary[field]=numberOrZero(all[progressFieldMap[field]]);});
-    summary.arcade_passed_count=Array.isArray(all["arcade100.passed"])?all["arcade100.passed"].length:0;
-    summary.relax_passed_count=Array.isArray(all["relax.passed"])?all["relax.passed"].length:0;
-    const favorites=safeLocalJson("quiet-relax-favorites",[]);summary.relax_favorites_count=Array.isArray(favorites)?favorites.length:0;
+    summary.arcade_passed=Array.isArray(all["arcade100.passed"])?all["arcade100.passed"].filter(x=>typeof x==="string"&&/^[a-z0-9-]{1,48}$/.test(x)).slice(0,100):[];
+    summary.arcade_passed_count=summary.arcade_passed.length;
+    summary.relax_passed=Array.isArray(all["relax.passed"])?all["relax.passed"].filter(x=>typeof x==="string"&&/^[a-z0-9-]{1,48}$/.test(x)).slice(0,100):[];
+    summary.relax_passed_count=summary.relax_passed.length;
+    const favorites=safeLocalJson("quiet-relax-favorites",[]);summary.relax_favorites=Array.isArray(favorites)?favorites.filter(x=>typeof x==="string"&&/^[a-z0-9-]{1,48}$/.test(x)).slice(0,100):[];summary.relax_favorites_count=summary.relax_favorites.length;
     const click=safeLocalJson("quiet-click-playground-v1",{});
     summary.click_pet_actions=numberOrZero(click.petCount);summary.click_bubbles=numberOrZero(click.bubblePops);summary.click_spins=numberOrZero(click.spins);
     summary.snake_best=Math.max(summary.snake_best,numberOrZero(localStorage.getItem("quiet-snake-best")));
@@ -168,6 +170,8 @@
   function mergeProgressSummary(summary){
     if(!window.PROGRESS||!summary)return;
     Object.entries(progressFieldMap).forEach(([field,key])=>{if(summary[field]!==undefined)PROGRESS.set(key,Math.max(numberOrZero(PROGRESS.get(key)),numberOrZero(summary[field])));});
+    [["arcade_passed","arcade100.passed"],["relax_passed","relax.passed"]].forEach(([field,key])=>{if(Array.isArray(summary[field]))summary[field].forEach((id)=>PROGRESS.list(key,id));});
+    if(Array.isArray(summary.relax_favorites)){const favorites=new Set(safeLocalJson("quiet-relax-favorites",[]));summary.relax_favorites.forEach((id)=>favorites.add(id));try{localStorage.setItem("quiet-relax-favorites",JSON.stringify([...favorites]));}catch(_){}}
     ["quiet-snake-best","meowl-flight-best"].forEach((key)=>{const field=key==="quiet-snake-best"?"snake_best":"meowl_best";if(summary[field]!==undefined)try{localStorage.setItem(key,String(Math.max(numberOrZero(localStorage.getItem(key)),numberOrZero(summary[field]))));}catch(_){}});
     const click=safeLocalJson("quiet-click-playground-v1",{});
     click.petCount=Math.max(numberOrZero(click.petCount),numberOrZero(summary.click_pet_actions));
