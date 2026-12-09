@@ -63,6 +63,12 @@ h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.035em; }
 .setup-note { margin: 18px 0 0; color: #858585; }
 .account-email { margin: -5px 0 17px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .optional { color: var(--quiet); font-weight: 400; }
+.sync-panel { margin-top:20px; padding:16px; border:1px solid #30332b; background:#171915; }
+.sync-panel h3 { margin:0 0 8px; font-size:14px; }
+.sync-copy { margin:8px 0; color:var(--muted); font-size:11px; line-height:1.55; }
+.sync-consent { display:flex; align-items:flex-start; gap:9px; margin:12px 0; color:#d8d8ce; font-size:11px; line-height:1.5; }
+.sync-consent input { margin-top:2px; accent-color:var(--accent); }
+.sync-panel button:disabled { opacity:.45; cursor:not-allowed; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .social-tools { display:grid; gap:0; margin-top:27px; border-top:1px solid #333; }
 .social-section { padding:21px 0; border-bottom:1px solid #333; }

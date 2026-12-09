@@ -34,6 +34,9 @@
       <section id="playerDetails" class="panel detail-panel" hidden aria-labelledby="playerDetailsHeading">
         <h2 id="playerDetailsHeading">Данные игрока</h2>
         <div id="playerSummary" class="player-summary"></div>
+        <h3>Синхронизированный прогресс</h3>
+        <div id="playerCloudProgress" class="player-summary"></div>
+        <p class="notice">Счётчики, полученные из браузера, являются отчётами клиента и не считаются защищёнными от накрутки.</p>
         <h3>Последние события</h3>
         <div class="table-wrap"><table><thead><tr><th>Событие</th><th>Игра</th><th>Результат</th><th>Время</th></tr></thead><tbody id="playerEventRows"></tbody></table></div>
         <p id="noPlayerEvents" class="empty" hidden>Событий пока нет.</p>
@@ -64,7 +67,7 @@
   <footer class="footer">ТИХИЙ ХОД · АДМИНИСТРИРОВАНИЕ</footer>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

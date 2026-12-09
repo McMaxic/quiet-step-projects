@@ -97,11 +97,12 @@
 
   async function loadPlayer(userId) {
     message("Загружаю профиль и историю…");
-    const [summary, events] = await Promise.all([
+    const [summary, events, cloudProgress] = await Promise.all([
       client.rpc("admin_player_summary", { p_user_id: userId }),
-      client.rpc("admin_player_events", { p_user_id: userId, p_limit: 50, p_offset: 0 })
+      client.rpc("admin_player_events", { p_user_id: userId, p_limit: 50, p_offset: 0 }),
+      client.rpc("admin_player_progress", { p_user_id: userId })
     ]);
-    if (summary.error || events.error) {
+    if (summary.error || events.error || cloudProgress.error) {
       message("Не удалось загрузить данные игрока.", true);
       return;
     }
@@ -124,6 +125,11 @@
       const val = document.createElement("strong"); val.textContent = String(value ?? "—");
       item.append(key, val); summaryNode.appendChild(item);
     });
+    const cloudNode=document.getElementById("playerCloudProgress");cloudNode.replaceChildren();
+    const cloudRow=Array.isArray(cloudProgress.data)?cloudProgress.data[0]:cloudProgress.data;
+    const cloudLabels={arcade_total:"Раунды аркады",arcade_wins:"Победы аркады",arcade_passed_count:"Пройдено мини-игр",snake_starts:"Запуски Змейки",snake_wins:"Победы Змейки",snake_losses:"Поражения Змейки",snake_best:"Рекорд Змейки",meowl_starts:"Полёты Meowl",meowl_best:"Дистанция Meowl",meowl_feathers:"Собрано перьев",relax_starts:"Запуски отдыха",relax_passed_count:"Пройдено занятий",relax_favorites_count:"Избранное",click_pet_actions:"Действия с питомцем",click_bubbles:"Пузырьки",click_spins:"Вращения",activity_completions:"Цели трекера",activity_done_today:"Цели сегодня",activity_streak:"Серия"};
+    if(cloudRow?.summary){Object.entries(cloudLabels).forEach(([key,label])=>{if(cloudRow.summary[key]===undefined)return;const item=document.createElement("div");item.className="summary-item";const name=document.createElement("span");name.textContent=label;const value=document.createElement("strong");value.textContent=String(cloudRow.summary[key]);item.append(name,value);cloudNode.appendChild(item);});}
+    if(!cloudNode.children.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="Синхронизированных счётчиков пока нет.";cloudNode.appendChild(empty);}
     const eventRows = document.getElementById("playerEventRows");
     eventRows.replaceChildren();
     (events.data || []).forEach((event) => {

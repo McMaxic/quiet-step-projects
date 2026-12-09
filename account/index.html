@@ -92,6 +92,15 @@
         <textarea id="profileBio" name="bio" rows="4" maxlength="240"></textarea>
         <button class="primary-button" type="submit">Сохранить профиль</button>
       </form>
+      <section class="sync-panel" aria-labelledby="syncHeading">
+        <p class="eyebrow">МЕЖДУ УСТРОЙСТВАМИ</p>
+        <h3 id="syncHeading">Игровой прогресс</h3>
+        <p class="sync-copy">Синхронизируются только игровые счётчики и лучшие результаты. Заметки, калории и дневник активностей остаются на устройстве.</p>
+        <label class="sync-consent"><input id="syncProgressConsent" type="checkbox" /> Разрешаю синхронизировать игровой прогресс этого браузера.</label>
+        <button id="syncProgressButton" class="secondary-button" type="button" disabled>Синхронизировать</button>
+        <p id="syncProgressStatus" class="sync-copy" role="status" aria-live="polite"></p>
+        <div id="cloudProgressSummary" class="social-list"></div>
+      </section>
       <p class="privacy-note">Публичны только имя, никнейм и описание. Адрес почты доступен только тебе.</p>
 
       <div class="social-tools">
@@ -161,7 +170,7 @@
   <script src="../progress.js?v=2"></script>
   <script src="../supabase-config.js"></script>
   <script src="../vendor/supabase-js-2.120.0.js"></script>
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>

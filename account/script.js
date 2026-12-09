@@ -10,6 +10,10 @@
   const recoveryForm = document.getElementById("recoveryForm");
   const newPasswordForm = document.getElementById("newPasswordForm");
   const profileForm = document.getElementById("profileForm");
+  const syncConsent = document.getElementById("syncProgressConsent");
+  const syncButton = document.getElementById("syncProgressButton");
+  const syncStatus = document.getElementById("syncProgressStatus");
+  const cloudProgressSummary = document.getElementById("cloudProgressSummary");
   const modeButtons = [...document.querySelectorAll(".mode-button[data-mode]")];
   let client = null;
   let profileLoadId = 0;
@@ -140,10 +144,50 @@
     notificationChannel=client.channel("notifications:"+currentUserId)
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"user_notifications",filter:`recipient_id=eq.${currentUserId}`},()=>{void loadNotifications();})
       .subscribe((state)=>{if(state==="SUBSCRIBED")void loadNotifications();});
-    await Promise.all([loadSocial(), loadPlatformEvents(), loadNotifications(), loadCompetitiveData()]);
+    await Promise.all([loadSocial(), loadPlatformEvents(), loadNotifications(), loadCompetitiveData(), loadCloudProgress()]);
     void heartbeatPresence();
     window.clearInterval(presenceTimer);
     presenceTimer=window.setInterval(()=>{void heartbeatPresence();},30000);
+  }
+
+  const progressFieldMap={arcade_total:"arcade100.total",arcade_wins:"arcade100.wins",snake_starts:"snake.starts",snake_wins:"snake.wins",snake_losses:"snake.losses",snake_best:"snake.best",meowl_starts:"meowl.starts",meowl_best:"meowl.best",meowl_feathers:"meowl.feathers",relax_starts:"relax.starts",activity_completions:"activity.completions",activity_done_today:"activity.doneToday",activity_streak:"activity.streak"};
+  function numberOrZero(value){const n=Number(value);return Number.isFinite(n)&&n>=0?Math.min(1000000000,Math.floor(n)):0;}
+  function safeLocalJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")||fallback;}catch(_){return fallback;}}
+  function buildProgressSummary(){
+    const all=window.PROGRESS?PROGRESS.all():{};const summary={};
+    Object.keys(progressFieldMap).forEach((field)=>{summary[field]=numberOrZero(all[progressFieldMap[field]]);});
+    summary.arcade_passed_count=Array.isArray(all["arcade100.passed"])?all["arcade100.passed"].length:0;
+    summary.relax_passed_count=Array.isArray(all["relax.passed"])?all["relax.passed"].length:0;
+    const favorites=safeLocalJson("quiet-relax-favorites",[]);summary.relax_favorites_count=Array.isArray(favorites)?favorites.length:0;
+    const click=safeLocalJson("quiet-click-playground-v1",{});
+    summary.click_pet_actions=numberOrZero(click.petCount);summary.click_bubbles=numberOrZero(click.bubblePops);summary.click_spins=numberOrZero(click.spins);
+    summary.snake_best=Math.max(summary.snake_best,numberOrZero(localStorage.getItem("quiet-snake-best")));
+    summary.meowl_best=Math.max(summary.meowl_best,numberOrZero(localStorage.getItem("meowl-flight-best")));
+    return summary;
+  }
+  function mergeProgressSummary(summary){
+    if(!window.PROGRESS||!summary)return;
+    Object.entries(progressFieldMap).forEach(([field,key])=>{if(summary[field]!==undefined)PROGRESS.set(key,Math.max(numberOrZero(PROGRESS.get(key)),numberOrZero(summary[field])));});
+    ["quiet-snake-best","meowl-flight-best"].forEach((key)=>{const field=key==="quiet-snake-best"?"snake_best":"meowl_best";if(summary[field]!==undefined)try{localStorage.setItem(key,String(Math.max(numberOrZero(localStorage.getItem(key)),numberOrZero(summary[field]))));}catch(_){}});
+    const click=safeLocalJson("quiet-click-playground-v1",{});
+    click.petCount=Math.max(numberOrZero(click.petCount),numberOrZero(summary.click_pet_actions));
+    click.bubblePops=Math.max(numberOrZero(click.bubblePops),numberOrZero(summary.click_bubbles));
+    click.spins=Math.max(numberOrZero(click.spins),numberOrZero(summary.click_spins));
+    try{localStorage.setItem("quiet-click-playground-v1",JSON.stringify(click));}catch(_){}
+  }
+  function renderCloudProgress(summary,updatedAt){
+    cloudProgressSummary.replaceChildren();
+    if(!summary){const p=document.createElement("p");p.className="empty-copy";p.textContent="В облаке пока нет прогресса. Нажми синхронизацию, чтобы сохранить игровые счётчики.";cloudProgressSummary.appendChild(p);return;}
+    const labels={arcade_total:"Раунды аркады",arcade_wins:"Победы аркады",arcade_passed_count:"Пройдено мини-игр",snake_starts:"Запуски Змейки",snake_wins:"Победы Змейки",snake_losses:"Поражения Змейки",snake_best:"Рекорд Змейки",meowl_starts:"Полёты Meowl",meowl_best:"Дистанция Meowl",meowl_feathers:"Собрано перьев",relax_starts:"Запуски комнаты отдыха",relax_passed_count:"Пройдено занятий",relax_favorites_count:"Избранные занятия",click_pet_actions:"Действия с питомцем",click_bubbles:"Пузырьки",click_spins:"Вращения",activity_completions:"Цели трекера выполнены",activity_done_today:"Цели сегодня",activity_streak:"Текущая серия"};
+    Object.entries(labels).forEach(([key,label])=>{const row=document.createElement("div");row.className="social-item";const name=document.createElement("span");name.textContent=label;const value=document.createElement("strong");value.textContent=String(numberOrZero(summary[key]));row.append(name,value);cloudProgressSummary.appendChild(row);});
+    const stamp=document.createElement("small");stamp.className="empty-copy";stamp.textContent=updatedAt?"Обновлено: "+new Date(updatedAt).toLocaleString("ru-RU"):"";cloudProgressSummary.appendChild(stamp);
+  }
+  async function loadCloudProgress(){
+    const {data,error}=await client.rpc("get_my_progress");
+    if(error){syncStatus.textContent="Облачное сохранение пока недоступно.";return;}
+    const row=Array.isArray(data)?data[0]:data;
+    if(row?.summary&&syncConsent.checked)mergeProgressSummary(row.summary);
+    renderCloudProgress(row?.summary||null,row?.updated_at||null);
   }
 
   function makeSocialButton(label, action, className = "") {
@@ -604,6 +648,24 @@
       const { error } = await client.rpc("send_direct_message", { p_recipient_id: activeDmFriend.id, p_body: body });
       if (error) showMessage(readableError(error, "social"), "error");
       else { input.value = ""; await loadDirectMessages(); }
+    });
+  });
+
+  try { syncConsent.checked = localStorage.getItem("tihiy-khod-progress-sync-consent") === "1"; } catch (_) {}
+  syncButton.disabled = !syncConsent.checked;
+  syncConsent.addEventListener("change", () => {
+    try { localStorage.setItem("tihiy-khod-progress-sync-consent", syncConsent.checked ? "1" : "0"); } catch (_) {}
+    syncButton.disabled = !syncConsent.checked;
+    if (syncConsent.checked) void loadCloudProgress();
+  });
+  syncButton.addEventListener("click", async () => {
+    if (!syncConsent.checked) return;
+    await setBusy(syncButton, async () => {
+      syncStatus.textContent = "Сохраняю выбранные игровые счётчики…";
+      const { error } = await client.rpc("save_my_progress", { p_summary: buildProgressSummary() });
+      if (error) { syncStatus.textContent = "Не удалось синхронизировать. Проверь применение миграции и подключение."; return; }
+      syncStatus.textContent = "Игровой прогресс синхронизирован.";
+      await loadCloudProgress();
     });
   });
 
