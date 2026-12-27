@@ -10,7 +10,8 @@
 - `click-playground/` — виртуальные питомцы и кликабельные игрушки.
 - `snake-game/` — Змейка, Флэппи Бёрд, Рикошет и Понг.
 - `meowl-flight/` — свободный полёт Meowl по открытому миру.
-- `fireflies/` — «Светляки»: спокойная игра в ночном саду — ловля вспышек, серии, банка света, тихий звук и рекорд. Открыть: https://mcmaxic.github.io/quiet-step-projects/fireflies/
+
+Отдельные мини-игры, включая «Светляки», публикуются в [quiet-step-games](https://github.com/McMaxic/quiet-step-games).
 
 ## Запуск
 
