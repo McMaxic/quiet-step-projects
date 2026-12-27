@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111310" />
+    <meta name="description" content="Поймай праздник — новогодняя аркада. Лови подарки в санки, уворачивайся от угольков и собирай праздничную серию." />
+    <title>Тихий ход — Поймай праздник</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Тихий ход" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Тихий ход — Поймай праздник" />
+    <meta property="og:description" content="Лови подарки в санки, уворачивайся от угольков и собирай праздничную серию." />
+    <meta property="og:url" content="https://mcmaxic.github.io/quiet-step-projects/new-year/" />
+    <meta property="og:image" content="https://mcmaxic.github.io/quiet-step-projects/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css?v=1" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ТИХИЙ ХОД<span class="dot">.</span></span></a>
+        <div class="top-note"><span class="status-dot"></span> НОВОГОДНИЙ СПЕЦВЫПУСК</div>
+        <a class="back-link" href="../index.html">← В ХАБ</a>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow"><span>ЗИМНЯЯ АРКАДА</span><span class="rule"></span><span>45 СЕКУНД ПРАЗДНИКА</span></div>
+        <div class="hero-row">
+          <div><h1>Поймай<br /><em>праздник.</em></h1></div>
+          <p>Дед Мороз уже выехал! Лови подарки в сани, собирай серию и уворачивайся от угольков. Всё самое хорошее — в последний момент.</p>
+        </div>
+      </section>
+
+      <section class="game-layout" aria-label="Игра Поймай праздник">
+        <div class="game-column">
+          <div class="board-topline"><span><i class="live-dot" id="liveDot"></i><span id="statusText">САНИ ЖДУТ</span></span><span>← → / A D · ИЛИ ВЕДИ САНИ МЫШКОЙ</span></div>
+          <div class="game-frame" id="gameFrame">
+            <canvas id="gameCanvas" aria-label="Зимнее игровое поле. Двигай санями и лови падающие подарки."></canvas>
+            <div class="overlay" id="overlay">
+              <div class="overlay-content">
+                <span class="overlay-kicker" id="overlayKicker">НОВОГОДНЯЯ АРКАДА / 01</span>
+                <h2 id="overlayTitle">Подарки сами себя не поймают.</h2>
+                <p id="overlayCopy">45 секунд, три жизни. Подарки дают очки, золотая звезда — бонус. Угольки лучше оставить на земле.</p>
+                <div class="result-stats" id="resultStats" hidden>
+                  <div><span>ОЧКИ</span><b id="resultScore">0</b></div>
+                  <div><span>ПОДАРКИ</span><b id="resultGifts">0</b></div>
+                  <div><span>ЛУЧШАЯ СЕРИЯ</span><b id="resultCombo">×0</b></div>
+                </div>
+                <button class="start-button" id="startButton" type="button"><span id="startText">Запустить сани</span><b>↗</b></button>
+              </div>
+              <span class="overlay-hint" id="overlayHint">ENTER — СТАРТ</span>
+            </div>
+            <div class="toast" id="toast" aria-live="polite"></div>
+          </div>
+          <div class="board-footer"><span>ПОЙМАЛ ПОДАРОК? СЕРИЯ РАСТЁТ.</span><span><kbd>SPACE</kbd> пауза</span></div>
+          <div class="touch-controls" aria-label="Сенсорное управление">
+            <button type="button" data-steer="-1" aria-label="Влево">←</button>
+            <span>ВЕДИ САНИ</span>
+            <button type="button" data-steer="1" aria-label="Вправо">→</button>
+          </div>
+        </div>
+
+        <aside class="side-column">
+          <section class="hud-card" aria-label="Счёт">
+            <div class="hud-main"><span class="stat-label">ОСТАЛОСЬ</span><strong id="timeValue">0:45</strong><div class="time-track"><i id="timeFill"></i></div></div>
+            <div class="hud-pair"><div><span class="stat-label">ОЧКИ</span><b id="scoreValue">0</b></div><div class="align-right"><span class="stat-label">РЕКОРД</span><b id="bestValue">0</b></div></div>
+            <div class="hud-pair"><div><span class="stat-label">СЕРИЯ</span><b class="warm" id="comboValue">×0</b></div><div class="align-right"><span class="stat-label">САНКИ</span><b id="livesValue">♥ ♥ ♥</b></div></div>
+          </section>
+          <section class="holiday-card">
+            <div class="gift-illustration" aria-hidden="true"><span>✦</span><i></i><b></b></div>
+            <div><span class="stat-label">ПЛАН НА ВЕЧЕР</span><p><strong>Подарки</strong> — +10<br /><strong>Золотая звезда</strong> — +25<br /><strong>Уголёк</strong> — минус жизнь</p></div>
+          </section>
+          <section class="quote-card"><span class="quote-mark">“</span><p>Пусть в новом году<br /><em>падает только снег.</em></p><span class="quote-caption">ТВОЙ ТЕМП · ТВОИ ПРАВИЛА</span></section>
+        </aside>
+      </section>
+
+      <footer class="page-footer"><span>СДЕЛАНО ДЛЯ ТИХИХ ВЕЧЕРОВ</span><span>С НОВЫМ ГОДОМ ✦</span><span class="powered-by">Powered by ChatGPT and McMaxic</span></footer>
+    </main>
+    <link rel="manifest" href="../manifest.json" />
+    <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
+    <script src="script.js?v=1"></script>
+  </body>
+</html>
